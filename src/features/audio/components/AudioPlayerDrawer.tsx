@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useAudioPlayer } from '../store/useAudioPlayer';
+import { useAudioPlayer, TOTAL_SURAHS } from '../store/useAudioPlayer';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -19,6 +19,7 @@ import {
   Download,
   Trash2,
   Check,
+  Loader2,
 } from 'lucide-react';
 import { QARI_LIST } from '../types';
 import {
@@ -32,6 +33,8 @@ export function AudioPlayerDrawer() {
   const {
     track,
     isPlaying,
+    isLoadingNextSurah,
+    errorMessage,
     currentTime,
     duration,
     playbackRate,
@@ -43,7 +46,6 @@ export function AudioPlayerDrawer() {
     togglePlay,
     nextAyah,
     prevAyah,
-    seekToAyah,
     setPlaybackRate,
     setRepeatMode,
     setSelectedQariId,
@@ -66,6 +68,15 @@ export function AudioPlayerDrawer() {
   }, [track, selectedQariId]);
 
   if (!track || !currentAyah) return null;
+
+  const isAtLastAyah = track.currentAyahNumber >= track.totalAyahs;
+  const canSkipNext =
+    !isLoadingNextSurah &&
+    (!isAtLastAyah || repeatMode === 'surah' || track.surahNumber < TOTAL_SURAHS);
+  const nextLabel =
+    isAtLastAyah && repeatMode !== 'surah' && track.surahNumber < TOTAL_SURAHS
+      ? 'Surah berikutnya'
+      : 'Ayat berikutnya';
 
   const allAudioUrls = track.ayahs.map((a) => a.audioUrl);
 
@@ -155,36 +166,46 @@ export function AudioPlayerDrawer() {
         </div>
 
         {/* Kontrol Utama: Prev, Play/Pause, Next */}
-        <div className="flex items-center justify-center gap-6">
-          <button
-            onClick={prevAyah}
-            disabled={track.currentAyahNumber <= 1}
-            className="w-12 h-12 rounded-full text-text-muted hover:text-text-primary hover:bg-surface-2 flex items-center justify-center disabled:opacity-30 transition-colors active:scale-90"
-            aria-label="Ayat sebelumnya"
-          >
-            <SkipBack className="w-6 h-6" />
-          </button>
+        <div className="space-y-2">
+          {errorMessage && (
+            <p className="text-xs text-danger text-center font-medium">
+              {errorMessage}
+            </p>
+          )}
+          <div className="flex items-center justify-center gap-6">
+            <button
+              onClick={prevAyah}
+              disabled={track.currentAyahNumber <= 1 || isLoadingNextSurah}
+              className="w-12 h-12 rounded-full text-text-muted hover:text-text-primary hover:bg-surface-2 flex items-center justify-center disabled:opacity-30 transition-colors active:scale-90"
+              aria-label="Ayat sebelumnya"
+            >
+              <SkipBack className="w-6 h-6" />
+            </button>
 
-          <button
-            onClick={togglePlay}
-            className="w-16 h-16 rounded-full bg-primary-gradient text-on-primary flex items-center justify-center shadow-card hover:brightness-105 transition-transform active:scale-95"
-            aria-label={isPlaying ? 'Jeda' : 'Putar'}
-          >
-            {isPlaying ? (
-              <Pause className="w-7 h-7 fill-current" />
-            ) : (
-              <Play className="w-7 h-7 fill-current ml-1" />
-            )}
-          </button>
+            <button
+              onClick={togglePlay}
+              className="w-16 h-16 rounded-full bg-primary-gradient text-on-primary flex items-center justify-center shadow-card hover:brightness-105 transition-transform active:scale-95"
+              aria-label={isLoadingNextSurah ? 'Memuat surah berikutnya' : isPlaying ? 'Jeda' : 'Putar'}
+            >
+              {isLoadingNextSurah ? (
+                <Loader2 className="w-7 h-7 animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="w-7 h-7 fill-current" />
+              ) : (
+                <Play className="w-7 h-7 fill-current ml-1" />
+              )}
+            </button>
 
-          <button
-            onClick={nextAyah}
-            disabled={track.currentAyahNumber >= track.totalAyahs}
-            className="w-12 h-12 rounded-full text-text-muted hover:text-text-primary hover:bg-surface-2 flex items-center justify-center disabled:opacity-30 transition-colors active:scale-90"
-            aria-label="Ayat berikutnya"
-          >
-            <SkipForward className="w-6 h-6" />
-          </button>
+            <button
+              onClick={nextAyah}
+              disabled={!canSkipNext}
+              className="w-12 h-12 rounded-full text-text-muted hover:text-text-primary hover:bg-surface-2 flex items-center justify-center disabled:opacity-30 transition-colors active:scale-90"
+              aria-label={nextLabel}
+              title={nextLabel}
+            >
+              <SkipForward className="w-6 h-6" />
+            </button>
+          </div>
         </div>
 
         {/* Tombol Fitur Tambahan (Repeat, Speed, Timer, Qari) */}
@@ -193,7 +214,7 @@ export function AudioPlayerDrawer() {
           <button
             onClick={cycleRepeat}
             className="p-3 rounded-button border border-border bg-surface-2 hover:bg-surface flex flex-col items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text-primary transition-all active:scale-95 min-h-[56px]"
-            title="Ulangi"
+            title="Mode Putar / Ulangi"
           >
             {repeatMode === 'ayah' ? (
               <Repeat1 className="w-4 h-4 text-primary-text" />
@@ -203,7 +224,7 @@ export function AudioPlayerDrawer() {
               />
             )}
             <span className="capitalize text-[11px]">
-              {repeatMode === 'none' ? 'Loop Off' : repeatMode === 'ayah' ? 'Ulang Ayat' : 'Ulang Surah'}
+              {repeatMode === 'none' ? 'Lanjut Surah' : repeatMode === 'ayah' ? 'Ulang Ayat' : 'Ulang Surah'}
             </span>
           </button>
 

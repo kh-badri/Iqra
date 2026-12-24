@@ -1,8 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useAudioPlayer } from '../store/useAudioPlayer';
-import { Play, Pause, SkipForward, SkipBack, X, Maximize2 } from 'lucide-react';
+import { useAudioPlayer, TOTAL_SURAHS } from '../store/useAudioPlayer';
+import { Play, Pause, SkipForward, SkipBack, X, Maximize2, Loader2 } from 'lucide-react';
 import { QARI_LIST } from '../types';
 import { cn } from '@/lib/utils';
 import { QariSelectorModal } from './QariSelectorModal';
@@ -12,6 +12,9 @@ export function PersistentAudioMiniPlayer() {
   const {
     track,
     isPlaying,
+    isLoadingNextSurah,
+    errorMessage,
+    repeatMode,
     currentTime,
     duration,
     selectedQariId,
@@ -24,7 +27,14 @@ export function PersistentAudioMiniPlayer() {
 
   if (!track) return null;
 
-  const currentAyah = track.ayahs.find((a) => a.numberInSurah === track.currentAyahNumber);
+  const isAtLastAyah = track.currentAyahNumber >= track.totalAyahs;
+  const canSkipNext =
+    !isLoadingNextSurah &&
+    (!isAtLastAyah || repeatMode === 'surah' || track.surahNumber < TOTAL_SURAHS);
+  const nextLabel =
+    isAtLastAyah && repeatMode !== 'surah' && track.surahNumber < TOTAL_SURAHS
+      ? 'Surah berikutnya'
+      : 'Ayat berikutnya';
   const qari = QARI_LIST.find((q) => q.id === selectedQariId) || QARI_LIST[0];
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
@@ -61,27 +71,37 @@ export function PersistentAudioMiniPlayer() {
                 : {track.currentAyahNumber}
               </span>
             </div>
-            <div className="text-[11px] text-text-secondary truncate mt-0.5 flex items-center gap-1.5">
-              <span className="truncate">{qari.name}</span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsQariModalOpen(true);
-                }}
-                className="text-[10px] text-primary-text hover:underline font-bold flex-shrink-0 bg-pastel-green px-1.5 py-0.5 rounded-pill"
-                title="Ganti Qori Tilawah"
-              >
-                Ganti
-              </button>
-            </div>
+            {errorMessage ? (
+              <div className="text-[11px] text-danger font-medium truncate mt-0.5">
+                {errorMessage}
+              </div>
+            ) : (
+              <div className="text-[11px] text-text-secondary truncate mt-0.5 flex items-center gap-1.5">
+                <span className="truncate">
+                  {isLoadingNextSurah ? 'Memuat surah berikutnya...' : qari.name}
+                </span>
+                {!isLoadingNextSurah && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsQariModalOpen(true);
+                    }}
+                    className="text-[10px] text-primary-text hover:underline font-bold flex-shrink-0 bg-pastel-green px-1.5 py-0.5 rounded-pill"
+                    title="Ganti Qori Tilawah"
+                  >
+                    Ganti
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Action Controls */}
           <div className="flex items-center gap-1 flex-shrink-0">
             <button
               onClick={prevAyah}
-              disabled={track.currentAyahNumber <= 1}
+              disabled={track.currentAyahNumber <= 1 || isLoadingNextSurah}
               className="p-1.5 text-text-secondary hover:text-text-primary disabled:opacity-30 transition-colors"
               aria-label="Ayat sebelumnya"
             >
@@ -91,9 +111,11 @@ export function PersistentAudioMiniPlayer() {
             <button
               onClick={togglePlay}
               className="w-9 h-9 rounded-full bg-primary-gradient text-on-primary flex items-center justify-center shadow-subtle active:scale-95 transition-transform"
-              aria-label={isPlaying ? 'Jeda audio' : 'Putar audio'}
+              aria-label={isLoadingNextSurah ? 'Memuat surah berikutnya' : isPlaying ? 'Jeda audio' : 'Putar audio'}
             >
-              {isPlaying ? (
+              {isLoadingNextSurah ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : isPlaying ? (
                 <Pause className="w-4 h-4 fill-current" />
               ) : (
                 <Play className="w-4 h-4 fill-current ml-0.5" />
@@ -102,9 +124,10 @@ export function PersistentAudioMiniPlayer() {
 
             <button
               onClick={nextAyah}
-              disabled={track.currentAyahNumber >= track.totalAyahs}
+              disabled={!canSkipNext}
               className="p-1.5 text-text-secondary hover:text-text-primary disabled:opacity-30 transition-colors"
-              aria-label="Ayat berikutnya"
+              aria-label={nextLabel}
+              title={nextLabel}
             >
               <SkipForward className="w-4 h-4" />
             </button>

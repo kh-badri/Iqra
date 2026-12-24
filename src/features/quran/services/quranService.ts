@@ -44,5 +44,8 @@ export async function getSurahDetail(number: number): Promise<SurahDetail> {
     return JSON.parse(content);
   }
   const res = await fetch(`/data/quran/surah-${number}.json`);
+  if (!res.ok) {
+    throw new Error(`Gagal memuat data surah ${number} (HTTP ${res.status})`);
+  }
   return res.json();
 }

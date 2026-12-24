@@ -1,22 +1,25 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { useAudioPlayer } from '../store/useAudioPlayer';
 import { QARI_LIST } from '../types';
 
 export function GlobalAudioEngine() {
+  const router = useRouter();
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const prevSurahNumberRef = React.useRef<number | null>(null);
 
   const {
     track,
     isPlaying,
     playbackRate,
-    repeatMode,
     selectedQariId,
     nextAyah,
     prevAyah,
     pause,
     resume,
+    prefetchNextSurah,
     setCurrentTime,
     setDuration,
     tickSleepTimer,
@@ -75,10 +78,37 @@ export function GlobalAudioEngine() {
     };
   }, [setCurrentTime, setDuration]);
 
+  // Prefetch surah berikutnya agar transisi berjalan mulus tanpa jeda
+  React.useEffect(() => {
+    if (track?.surahNumber) {
+      prefetchNextSurah(track.surahNumber);
+    }
+  }, [track?.surahNumber, prefetchNextSurah]);
+
+  // Sinkronkan halaman saat audio otomatis lanjut ke surah berikutnya
+  // Hanya berpindah jika pengguna sedang membuka halaman surah sebelumnya
+  React.useEffect(() => {
+    const currentSurahNum = track?.surahNumber ?? null;
+    const prevSurahNum = prevSurahNumberRef.current;
+    prevSurahNumberRef.current = currentSurahNum;
+
+    if (
+      typeof window !== 'undefined' &&
+      prevSurahNum !== null &&
+      currentSurahNum !== null &&
+      prevSurahNum !== currentSurahNum
+    ) {
+      const match = window.location.pathname.match(/^\/quran\/(\d+)\/?$/);
+      if (match && Number(match[1]) === prevSurahNum) {
+        router.push(`/quran/${currentSurahNum}/`);
+      }
+    }
+  }, [track?.surahNumber, router]);
+
   // Load and play when currentAyah changes
   React.useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !currentAyah) return;
+    if (!audio || !currentAyah || !track) return;
 
     const currentSrc = audio.src;
     if (currentSrc !== currentAyah.audioUrl) {
@@ -92,14 +122,17 @@ export function GlobalAudioEngine() {
       }
     }
 
-    // Auto-scroll ke ayat yang sedang diputar di layar
-    if (typeof window !== 'undefined') {
-      const el = document.getElementById(`ayah-${currentAyah.numberInSurah}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Auto-scroll hanya saat sedang memutar dan berada di halaman surah yang sama
+    if (typeof window !== 'undefined' && isPlaying) {
+      const match = window.location.pathname.match(/^\/quran\/(\d+)\/?$/);
+      if (match && Number(match[1]) === track.surahNumber) {
+        const el = document.getElementById(`ayah-${currentAyah.numberInSurah}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       }
     }
-  }, [currentAyah, isPlaying, playbackRate, pause]);
+  }, [track, currentAyah, isPlaying, playbackRate, pause]);
 
   // Play / Pause sync
   React.useEffect(() => {

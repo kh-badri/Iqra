@@ -1,9 +1,84 @@
 import { create } from 'zustand';
 import { type AudioTrackInfo, type RepeatMode, QARI_LIST } from '../types';
+import type { SurahDetail } from '@/features/quran/types';
+import { getSurahDetail } from '@/features/quran/services/quranService';
+
+export const TOTAL_SURAHS = 114;
+const MAX_CACHED_SURAHS = 3;
+
+const surahDetailCache = new Map<number, SurahDetail>();
+const inFlightSurahFetches = new Map<number, Promise<SurahDetail>>();
+
+function cacheSurahDetail(surah: SurahDetail): void {
+  if (surahDetailCache.has(surah.number)) {
+    surahDetailCache.delete(surah.number);
+  }
+  surahDetailCache.set(surah.number, surah);
+  while (surahDetailCache.size > MAX_CACHED_SURAHS) {
+    const oldestKey = surahDetailCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    surahDetailCache.delete(oldestKey);
+  }
+}
+
+function fetchSurahDetailCached(surahNumber: number): Promise<SurahDetail> {
+  const cached = surahDetailCache.get(surahNumber);
+  if (cached) {
+    return Promise.resolve(cached);
+  }
+
+  const existing = inFlightSurahFetches.get(surahNumber);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = getSurahDetail(surahNumber)
+    .then((surah) => {
+      cacheSurahDetail(surah);
+      return surah;
+    })
+    .finally(() => {
+      inFlightSurahFetches.delete(surahNumber);
+    });
+
+  inFlightSurahFetches.set(surahNumber, promise);
+  return promise;
+}
+
+export function buildTrackFromSurah(
+  surah: SurahDetail,
+  qariId: string,
+  startAyah: number = 1
+): AudioTrackInfo {
+  const safeStartAyah = Math.min(Math.max(1, startAyah), surah.ayahs.length || 1);
+  const startAyahObj =
+    surah.ayahs.find((a) => a.numberInSurah === safeStartAyah) ||
+    surah.ayahs[safeStartAyah - 1];
+
+  return {
+    surahNumber: surah.number,
+    surahName: surah.nameLatin,
+    surahNameArabic: surah.nameArabic,
+    totalAyahs: surah.numberOfAyahs,
+    currentAyahNumber: safeStartAyah,
+    qariId,
+    audioUrl: startAyahObj?.audio?.[qariId] || '',
+    ayahs: surah.ayahs.map((a) => ({
+      numberInSurah: a.numberInSurah,
+      arabic: a.arabic,
+      translation: a.translation,
+      audioUrl: a.audio?.[qariId] || '',
+    })),
+    rawAyahs: surah.ayahs,
+  };
+}
 
 interface AudioPlayerStore {
   track: AudioTrackInfo | null;
   isPlaying: boolean;
+  isLoadingNextSurah: boolean;
+  errorMessage: string | null;
+  transitionToken: number;
   currentTime: number;
   duration: number;
   playbackRate: number;
@@ -16,6 +91,7 @@ interface AudioPlayerStore {
   // Actions
   playSurah: (track: AudioTrackInfo, startAyah?: number) => void;
   playAyahOnly: (track: AudioTrackInfo, ayahNumber: number) => void;
+  prefetchNextSurah: (currentSurahNumber: number) => void;
   pause: () => void;
   resume: () => void;
   togglePlay: () => void;
@@ -49,6 +125,9 @@ const getInitialQariId = (): string => {
 export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
   track: null,
   isPlaying: false,
+  isLoadingNextSurah: false,
+  errorMessage: null,
+  transitionToken: 0,
   currentTime: 0,
   duration: 0,
   playbackRate: 1,
@@ -58,94 +137,223 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
   sleepTimerMinutes: 0,
   sleepTimerRemainingSec: null,
 
+  prefetchNextSurah: (currentSurahNumber) => {
+    if (typeof window === 'undefined') return;
+    const nextNumber = currentSurahNumber + 1;
+    if (nextNumber > TOTAL_SURAHS) return;
+    if (surahDetailCache.has(nextNumber) || inFlightSurahFetches.has(nextNumber)) {
+      return;
+    }
+    fetchSurahDetailCached(nextNumber).catch(() => {
+      // Prefetch bersifat opsional; error ditangani saat transisi nyata
+    });
+  },
+
   playSurah: (track, startAyah = 1) => {
+    const startObj = track.ayahs.find((a) => a.numberInSurah === startAyah);
     const currentTrack = {
       ...track,
       currentAyahNumber: startAyah,
+      audioUrl: startObj?.audioUrl || track.audioUrl,
     };
-    set({
+    set((state) => ({
       track: currentTrack,
       isPlaying: true,
+      isLoadingNextSurah: false,
+      errorMessage: null,
+      transitionToken: state.transitionToken + 1,
       currentTime: 0,
-    });
+      duration: 0,
+    }));
+    get().prefetchNextSurah(currentTrack.surahNumber);
   },
 
   playAyahOnly: (track, ayahNumber) => {
-    set({
+    const startObj = track.ayahs.find((a) => a.numberInSurah === ayahNumber);
+    set((state) => ({
       track: {
         ...track,
         currentAyahNumber: ayahNumber,
+        audioUrl: startObj?.audioUrl || track.audioUrl,
       },
       isPlaying: true,
+      isLoadingNextSurah: false,
+      errorMessage: null,
+      transitionToken: state.transitionToken + 1,
       currentTime: 0,
-    });
+      duration: 0,
+    }));
+    get().prefetchNextSurah(track.surahNumber);
   },
 
-  pause: () => set({ isPlaying: false }),
-  resume: () => set({ isPlaying: true }),
+  pause: () =>
+    set((state) => ({
+      isPlaying: false,
+      isLoadingNextSurah: false,
+      transitionToken: state.transitionToken + 1,
+    })),
+
+  resume: () => set({ isPlaying: true, errorMessage: null }),
 
   togglePlay: () => {
-    const { isPlaying, track } = get();
+    const { isPlaying, track, pause, resume } = get();
     if (!track) return;
-    set({ isPlaying: !isPlaying });
+    if (isPlaying) {
+      pause();
+    } else {
+      resume();
+    }
   },
 
   nextAyah: () => {
-    const { track, repeatMode } = get();
+    const { track, repeatMode, isLoadingNextSurah, transitionToken, selectedQariId } = get();
     if (!track) return;
 
     if (track.currentAyahNumber < track.totalAyahs) {
+      const nextNum = track.currentAyahNumber + 1;
+      const nextObj = track.ayahs.find((a) => a.numberInSurah === nextNum);
       set({
         track: {
           ...track,
-          currentAyahNumber: track.currentAyahNumber + 1,
+          currentAyahNumber: nextNum,
+          audioUrl: nextObj?.audioUrl || track.audioUrl,
         },
         currentTime: 0,
+        duration: 0,
         isPlaying: true,
+        isLoadingNextSurah: false,
+        errorMessage: null,
+        transitionToken: transitionToken + 1,
       });
-    } else if (repeatMode === 'surah') {
+      return;
+    }
+
+    if (repeatMode === 'surah') {
       // Ulangi dari ayat 1
+      const firstObj = track.ayahs.find((a) => a.numberInSurah === 1);
       set({
         track: {
           ...track,
           currentAyahNumber: 1,
+          audioUrl: firstObj?.audioUrl || track.audioUrl,
         },
         currentTime: 0,
+        duration: 0,
         isPlaying: true,
+        isLoadingNextSurah: false,
+        errorMessage: null,
+        transitionToken: transitionToken + 1,
       });
+      return;
+    }
+
+    const nextSurahNumber = track.surahNumber + 1;
+    if (nextSurahNumber <= TOTAL_SURAHS) {
+      if (isLoadingNextSurah) return;
+
+      const cachedNextSurah = surahDetailCache.get(nextSurahNumber);
+      if (cachedNextSurah) {
+        const nextTrack = buildTrackFromSurah(cachedNextSurah, selectedQariId, 1);
+        set({
+          track: nextTrack,
+          currentTime: 0,
+          duration: 0,
+          isPlaying: true,
+          isLoadingNextSurah: false,
+          errorMessage: null,
+          transitionToken: transitionToken + 1,
+        });
+        get().prefetchNextSurah(nextSurahNumber);
+        return;
+      }
+
+      const requestToken = transitionToken + 1;
+      set({
+        isLoadingNextSurah: true,
+        errorMessage: null,
+        isPlaying: true,
+        transitionToken: requestToken,
+      });
+
+      fetchSurahDetailCached(nextSurahNumber)
+        .then((nextSurah) => {
+          const latestState = get();
+          if (latestState.transitionToken !== requestToken) return;
+
+          const nextTrack = buildTrackFromSurah(
+            nextSurah,
+            latestState.selectedQariId,
+            1
+          );
+          set({
+            track: nextTrack,
+            currentTime: 0,
+            duration: 0,
+            isPlaying: true,
+            isLoadingNextSurah: false,
+            errorMessage: null,
+          });
+          get().prefetchNextSurah(nextSurahNumber);
+        })
+        .catch((err) => {
+          console.warn(`Gagal memuat surah ${nextSurahNumber}:`, err);
+          if (get().transitionToken !== requestToken) return;
+          set({
+            isPlaying: false,
+            isLoadingNextSurah: false,
+            errorMessage: 'Gagal memuat surah berikutnya. Periksa koneksi internet Anda.',
+          });
+        });
     } else {
-      // Selesai surah
-      set({ isPlaying: false });
+      // Selesai surah terakhir (An-Nas)
+      set({
+        isPlaying: false,
+        isLoadingNextSurah: false,
+        transitionToken: transitionToken + 1,
+      });
     }
   },
 
   prevAyah: () => {
-    const { track } = get();
+    const { track, transitionToken } = get();
     if (!track) return;
 
     if (track.currentAyahNumber > 1) {
+      const prevNum = track.currentAyahNumber - 1;
+      const prevObj = track.ayahs.find((a) => a.numberInSurah === prevNum);
       set({
         track: {
           ...track,
-          currentAyahNumber: track.currentAyahNumber - 1,
+          currentAyahNumber: prevNum,
+          audioUrl: prevObj?.audioUrl || track.audioUrl,
         },
         currentTime: 0,
+        duration: 0,
         isPlaying: true,
+        isLoadingNextSurah: false,
+        errorMessage: null,
+        transitionToken: transitionToken + 1,
       });
     }
   },
 
   seekToAyah: (ayahNumber) => {
-    const { track } = get();
+    const { track, transitionToken } = get();
     if (!track) return;
 
+    const targetObj = track.ayahs.find((a) => a.numberInSurah === ayahNumber);
     set({
       track: {
         ...track,
         currentAyahNumber: ayahNumber,
+        audioUrl: targetObj?.audioUrl || track.audioUrl,
       },
       currentTime: 0,
+      duration: 0,
       isPlaying: true,
+      isLoadingNextSurah: false,
+      errorMessage: null,
+      transitionToken: transitionToken + 1,
     });
   },
 
@@ -192,13 +400,15 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
   },
 
   tickSleepTimer: () => {
-    const { sleepTimerRemainingSec } = get();
+    const { sleepTimerRemainingSec, transitionToken } = get();
     if (sleepTimerRemainingSec === null || sleepTimerRemainingSec <= 0) return;
 
     const remaining = sleepTimerRemainingSec - 1;
     if (remaining <= 0) {
       set({
         isPlaying: false,
+        isLoadingNextSurah: false,
+        transitionToken: transitionToken + 1,
         sleepTimerMinutes: 0,
         sleepTimerRemainingSec: null,
       });
@@ -208,13 +418,16 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
   },
 
   stopAndClose: () => {
-    set({
+    set((state) => ({
       track: null,
       isPlaying: false,
+      isLoadingNextSurah: false,
+      errorMessage: null,
+      transitionToken: state.transitionToken + 1,
       isDrawerOpen: false,
       currentTime: 0,
       duration: 0,
-    });
+    }));
   },
 
   setCurrentTime: (time) => set({ currentTime: time }),
