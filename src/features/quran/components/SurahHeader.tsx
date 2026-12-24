@@ -15,6 +15,7 @@ export interface SurahHeaderProps {
   onOpenSettings: () => void;
   isPlaying?: boolean;
   onTogglePlayAll?: () => void;
+  onNavigateSurah?: (targetSurahNumber: number) => void;
 }
 
 export function SurahHeader({
@@ -22,6 +23,7 @@ export function SurahHeader({
   onOpenSettings,
   isPlaying = false,
   onTogglePlayAll,
+  onNavigateSurah,
 }: SurahHeaderProps) {
   const [isQariModalOpen, setIsQariModalOpen] = React.useState(false);
   const { selectedQariId } = useAudioPlayer();
@@ -207,6 +209,7 @@ export function SurahHeader({
         {surah.prevSurah ? (
           <Link
             href={`/quran/${surah.prevSurah.number}/`}
+            onClick={() => onNavigateSurah?.(surah.prevSurah!.number)}
             className="flex items-center gap-1 text-primary-text hover:text-primary font-bold"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -219,6 +222,7 @@ export function SurahHeader({
         {surah.nextSurah ? (
           <Link
             href={`/quran/${surah.nextSurah.number}/`}
+            onClick={() => onNavigateSurah?.(surah.nextSurah!.number)}
             className="flex items-center gap-1 text-primary-text hover:text-primary font-bold"
           >
             <span>{surah.nextSurah.name}</span>

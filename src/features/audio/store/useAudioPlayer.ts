@@ -79,6 +79,8 @@ interface AudioPlayerStore {
   isLoadingNextSurah: boolean;
   errorMessage: string | null;
   transitionToken: number;
+  pendingAutoPlaySurah: number | null;
+  suppressAutoNavigateToken: number | null;
   currentTime: number;
   duration: number;
   playbackRate: number;
@@ -91,6 +93,9 @@ interface AudioPlayerStore {
   // Actions
   playSurah: (track: AudioTrackInfo, startAyah?: number) => void;
   playAyahOnly: (track: AudioTrackInfo, ayahNumber: number) => void;
+  cacheSurah: (surah: SurahDetail) => void;
+  switchToSurah: (targetSurahNumber: number) => void;
+  consumePendingAutoPlay: (surah: SurahDetail) => void;
   prefetchNextSurah: (currentSurahNumber: number) => void;
   pause: () => void;
   resume: () => void;
@@ -128,6 +133,8 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
   isLoadingNextSurah: false,
   errorMessage: null,
   transitionToken: 0,
+  pendingAutoPlaySurah: null,
+  suppressAutoNavigateToken: null,
   currentTime: 0,
   duration: 0,
   playbackRate: 1,
@@ -136,6 +143,64 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
   isDrawerOpen: false,
   sleepTimerMinutes: 0,
   sleepTimerRemainingSec: null,
+
+  cacheSurah: (surah) => {
+    cacheSurahDetail(surah);
+  },
+
+  switchToSurah: (targetSurahNumber) => {
+    if (targetSurahNumber < 1 || targetSurahNumber > TOTAL_SURAHS) return;
+    const { transitionToken, selectedQariId } = get();
+    const nextToken = transitionToken + 1;
+    const cached = surahDetailCache.get(targetSurahNumber);
+
+    if (cached) {
+      const nextTrack = buildTrackFromSurah(cached, selectedQariId, 1);
+      set({
+        track: nextTrack,
+        isPlaying: true,
+        isLoadingNextSurah: false,
+        errorMessage: null,
+        pendingAutoPlaySurah: null,
+        suppressAutoNavigateToken: nextToken,
+        transitionToken: nextToken,
+        currentTime: 0,
+        duration: 0,
+      });
+      get().prefetchNextSurah(targetSurahNumber);
+      return;
+    }
+
+    // Fallback bila surah tujuan belum ada di cache: akan diputar langsung saat halaman tujuan mount
+    set({
+      pendingAutoPlaySurah: targetSurahNumber,
+      isPlaying: true,
+      isLoadingNextSurah: true,
+      errorMessage: null,
+      transitionToken: nextToken,
+    });
+  },
+
+  consumePendingAutoPlay: (surah) => {
+    cacheSurahDetail(surah);
+    const { pendingAutoPlaySurah, selectedQariId, transitionToken } = get();
+    if (pendingAutoPlaySurah !== surah.number) return;
+
+    const nextToken = transitionToken + 1;
+    const nextTrack = buildTrackFromSurah(surah, selectedQariId, 1);
+    set({
+      track: nextTrack,
+      isPlaying: true,
+      isLoadingNextSurah: false,
+      errorMessage: null,
+      pendingAutoPlaySurah: null,
+      suppressAutoNavigateToken: nextToken,
+      transitionToken: nextToken,
+      currentTime: 0,
+      duration: 0,
+    });
+    get().prefetchNextSurah(surah.number);
+  },
 
   prefetchNextSurah: (currentSurahNumber) => {
     if (typeof window === 'undefined') return;
@@ -161,6 +226,8 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
       isPlaying: true,
       isLoadingNextSurah: false,
       errorMessage: null,
+      pendingAutoPlaySurah: null,
+      suppressAutoNavigateToken: null,
       transitionToken: state.transitionToken + 1,
       currentTime: 0,
       duration: 0,
@@ -179,6 +246,8 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
       isPlaying: true,
       isLoadingNextSurah: false,
       errorMessage: null,
+      pendingAutoPlaySurah: null,
+      suppressAutoNavigateToken: null,
       transitionToken: state.transitionToken + 1,
       currentTime: 0,
       duration: 0,
@@ -190,6 +259,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
     set((state) => ({
       isPlaying: false,
       isLoadingNextSurah: false,
+      pendingAutoPlaySurah: null,
       transitionToken: state.transitionToken + 1,
     })),
 
@@ -223,6 +293,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
         isPlaying: true,
         isLoadingNextSurah: false,
         errorMessage: null,
+        pendingAutoPlaySurah: null,
         transitionToken: transitionToken + 1,
       });
       return;
@@ -242,6 +313,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
         isPlaying: true,
         isLoadingNextSurah: false,
         errorMessage: null,
+        pendingAutoPlaySurah: null,
         transitionToken: transitionToken + 1,
       });
       return;
@@ -261,6 +333,8 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
           isPlaying: true,
           isLoadingNextSurah: false,
           errorMessage: null,
+          pendingAutoPlaySurah: null,
+          suppressAutoNavigateToken: null,
           transitionToken: transitionToken + 1,
         });
         get().prefetchNextSurah(nextSurahNumber);
@@ -272,6 +346,8 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
         isLoadingNextSurah: true,
         errorMessage: null,
         isPlaying: true,
+        pendingAutoPlaySurah: null,
+        suppressAutoNavigateToken: null,
         transitionToken: requestToken,
       });
 
@@ -292,6 +368,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
             isPlaying: true,
             isLoadingNextSurah: false,
             errorMessage: null,
+            pendingAutoPlaySurah: null,
           });
           get().prefetchNextSurah(nextSurahNumber);
         })
@@ -301,6 +378,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
           set({
             isPlaying: false,
             isLoadingNextSurah: false,
+            pendingAutoPlaySurah: null,
             errorMessage: 'Gagal memuat surah berikutnya. Periksa koneksi internet Anda.',
           });
         });
@@ -309,6 +387,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
       set({
         isPlaying: false,
         isLoadingNextSurah: false,
+        pendingAutoPlaySurah: null,
         transitionToken: transitionToken + 1,
       });
     }
@@ -332,6 +411,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
         isPlaying: true,
         isLoadingNextSurah: false,
         errorMessage: null,
+        pendingAutoPlaySurah: null,
         transitionToken: transitionToken + 1,
       });
     }
@@ -353,6 +433,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
       isPlaying: true,
       isLoadingNextSurah: false,
       errorMessage: null,
+      pendingAutoPlaySurah: null,
       transitionToken: transitionToken + 1,
     });
   },
@@ -374,7 +455,9 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
         const url = originalAyah?.audio?.[qariId] || a.audioUrl;
         return { ...a, audioUrl: url };
       });
-      const currentAyahObj = track.rawAyahs[track.currentAyahNumber - 1];
+      const currentAyahObj = track.rawAyahs.find(
+        (raw: any) => raw.numberInSurah === track.currentAyahNumber
+      );
       const newAudioUrl = currentAyahObj?.audio?.[qariId] || track.audioUrl;
       set({
         selectedQariId: qariId,
@@ -408,6 +491,7 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
       set({
         isPlaying: false,
         isLoadingNextSurah: false,
+        pendingAutoPlaySurah: null,
         transitionToken: transitionToken + 1,
         sleepTimerMinutes: 0,
         sleepTimerRemainingSec: null,
@@ -423,6 +507,8 @@ export const useAudioPlayer = create<AudioPlayerStore>((set, get) => ({
       isPlaying: false,
       isLoadingNextSurah: false,
       errorMessage: null,
+      pendingAutoPlaySurah: null,
+      suppressAutoNavigateToken: null,
       transitionToken: state.transitionToken + 1,
       isDrawerOpen: false,
       currentTime: 0,

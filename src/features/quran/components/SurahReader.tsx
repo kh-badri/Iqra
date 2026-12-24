@@ -36,10 +36,23 @@ export function SurahReader({ surah }: { surah: SurahDetail }) {
     selectedQariId,
     playSurah,
     togglePlay,
+    switchToSurah,
+    consumePendingAutoPlay,
   } = useAudioPlayer();
 
   const isCurrentSurahPlaying =
     currentTrack?.surahNumber === surah.number && isPlaying;
+
+  // Simpan surah saat ini ke cache & lanjutkan auto-play bila berpindah manual saat tilawah aktif
+  React.useEffect(() => {
+    consumePendingAutoPlay(surah);
+  }, [surah, consumePendingAutoPlay]);
+
+  const handleManualSurahNavigate = (targetSurahNumber: number) => {
+    if (isCurrentSurahPlaying) {
+      switchToSurah(targetSurahNumber);
+    }
+  };
 
   const handleTogglePlayAll = () => {
     if (isCurrentSurahPlaying) {
@@ -140,6 +153,7 @@ export function SurahReader({ surah }: { surah: SurahDetail }) {
         onOpenSettings={() => setIsSettingsOpen(true)}
         isPlaying={isCurrentSurahPlaying}
         onTogglePlayAll={handleTogglePlayAll}
+        onNavigateSurah={handleManualSurahNavigate}
       />
 
       {/* Daftar Ayat */}
@@ -174,6 +188,7 @@ export function SurahReader({ surah }: { surah: SurahDetail }) {
           {surah.prevSurah ? (
             <Link
               href={`/quran/${surah.prevSurah.number}/`}
+              onClick={() => handleManualSurahNavigate(surah.prevSurah!.number)}
               className="order-2 sm:order-1 flex items-center gap-3 p-4 rounded-card bg-surface border border-border shadow-card hover:border-primary/40 hover:bg-surface-alt/50 active:scale-[0.98] transition-all min-h-[64px]"
             >
               <span className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-text-primary flex-shrink-0">
@@ -181,7 +196,7 @@ export function SurahReader({ surah }: { surah: SurahDetail }) {
               </span>
               <div className="min-w-0 text-left">
                 <div className="text-[11px] font-semibold text-text-secondary">
-                  Surah Sebelumnya
+                  {isCurrentSurahPlaying ? 'Surah Sebelumnya · Lanjut Putar' : 'Surah Sebelumnya'}
                 </div>
                 <div className="text-sm font-extrabold text-text-primary truncate">
                   {surah.prevSurah.number}. {surah.prevSurah.name}
@@ -210,11 +225,12 @@ export function SurahReader({ surah }: { surah: SurahDetail }) {
           {surah.nextSurah ? (
             <Link
               href={`/quran/${surah.nextSurah.number}/`}
+              onClick={() => handleManualSurahNavigate(surah.nextSurah!.number)}
               className="order-1 sm:order-2 flex items-center justify-between gap-3 p-4 rounded-card bg-primary-gradient text-on-primary shadow-elevated hover:brightness-[1.03] active:scale-[0.98] transition-all min-h-[64px]"
             >
               <div className="min-w-0 text-left">
                 <div className="text-[11px] font-bold opacity-80">
-                  Surah Berikutnya
+                  {isCurrentSurahPlaying ? 'Surah Berikutnya · Lanjut Putar' : 'Surah Berikutnya'}
                 </div>
                 <div className="text-sm font-extrabold truncate">
                   {surah.nextSurah.number}. {surah.nextSurah.name}

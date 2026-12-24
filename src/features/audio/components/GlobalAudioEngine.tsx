@@ -87,6 +87,7 @@ export function GlobalAudioEngine() {
 
   // Sinkronkan halaman saat audio otomatis lanjut ke surah berikutnya
   // Hanya berpindah jika pengguna sedang membuka halaman surah sebelumnya
+  // dan transisi bukan berasal dari klik manual <Link>
   React.useEffect(() => {
     const currentSurahNum = track?.surahNumber ?? null;
     const prevSurahNum = prevSurahNumberRef.current;
@@ -98,6 +99,10 @@ export function GlobalAudioEngine() {
       currentSurahNum !== null &&
       prevSurahNum !== currentSurahNum
     ) {
+      const state = useAudioPlayer.getState();
+      if (state.suppressAutoNavigateToken === state.transitionToken) {
+        return;
+      }
       const match = window.location.pathname.match(/^\/quran\/(\d+)\/?$/);
       if (match && Number(match[1]) === prevSurahNum) {
         router.push(`/quran/${currentSurahNum}/`);
@@ -116,6 +121,7 @@ export function GlobalAudioEngine() {
       audio.playbackRate = playbackRate;
       if (isPlaying) {
         audio.play().catch((err) => {
+          if (err?.name === 'AbortError') return;
           console.warn('Browser menahan autoplay audio:', err);
           pause();
         });
@@ -140,7 +146,10 @@ export function GlobalAudioEngine() {
     if (!audio || !currentAyah) return;
 
     if (isPlaying && audio.paused) {
-      audio.play().catch(() => pause());
+      audio.play().catch((err) => {
+        if (err?.name === 'AbortError') return;
+        pause();
+      });
     } else if (!isPlaying && !audio.paused) {
       audio.pause();
     }
@@ -156,6 +165,7 @@ export function GlobalAudioEngine() {
   // Media Session API Integration (Lockscreen, Notification, Watch)
   React.useEffect(() => {
     if (typeof window !== 'undefined' && 'mediaSession' in navigator && track && currentAyah) {
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
       navigator.mediaSession.metadata = new MediaMetadata({
         title: `QS. ${track.surahName}: Ayat ${currentAyah.numberInSurah}`,
         artist: qari.name,
@@ -171,7 +181,7 @@ export function GlobalAudioEngine() {
       navigator.mediaSession.setActionHandler('previoustrack', () => prevAyah());
       navigator.mediaSession.setActionHandler('nexttrack', () => nextAyah());
     }
-  }, [track, currentAyah, qari, resume, pause, prevAyah, nextAyah]);
+  }, [track, currentAyah, isPlaying, qari, resume, pause, prevAyah, nextAyah]);
 
   // Sleep Timer countdown
   React.useEffect(() => {
