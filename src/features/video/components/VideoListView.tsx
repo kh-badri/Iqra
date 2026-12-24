@@ -326,7 +326,7 @@ export const VideoListView: React.FC<VideoListViewProps> = ({ embedded = false }
                 </span>
               </div>
               <p className="text-xs text-text-secondary">
-                Temukan jawaban &amp; nasihat sesuai kebutuhan: ibadah, keluarga, rezeki, hati tenang, tafsir, atau sirah.
+                Pilih tema spesifik: menikah, tahajud, istikharah, sedekah, haji &amp; umrah, taubat, ramadhan, parenting, dan lainnya.
               </p>
             </div>
           </div>
@@ -350,11 +350,11 @@ export const VideoListView: React.FC<VideoListViewProps> = ({ embedded = false }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onClear={() => setSearchQuery('')}
-              placeholder="Cari tema (hutang, jodoh, rajab, sholat, sabar, anak...)"
+              placeholder="Cari tema (menikah, tahajud, istikharah, sedekah, haji, ramadhan...)"
             />
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 snap-x">
+          <div className="flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-1 snap-x">
             {categories.map((cat) => {
               const active = selectedCategory === cat;
               const count = categoryCounts[cat] || 0;
@@ -491,7 +491,7 @@ export const VideoListView: React.FC<VideoListViewProps> = ({ embedded = false }
           <EmptyState
             icon={<YouTubeIcon className="w-12 h-12 text-red-600" />}
             title="Tidak Ada Kajian yang Sesuai"
-            description="Coba ubah kata kunci pencarian atau reset filter untuk melihat seluruh 60 video kajian."
+            description={`Coba ubah kata kunci pencarian atau reset filter untuk melihat seluruh ${videos.length} video kajian.`}
             actionLabel="Reset Semua Filter"
             onAction={resetAllFilters}
           />

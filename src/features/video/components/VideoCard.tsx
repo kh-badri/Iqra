@@ -12,6 +12,14 @@ interface VideoCardProps {
 }
 
 const CATEGORY_BADGE_STYLES: Record<string, string> = {
+  'Pernikahan & Jodoh': 'bg-white/95 dark:bg-[#1B0E17]/90 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/35',
+  'Tahajud & Sholat Sunnah': 'bg-white/95 dark:bg-[#0D1422]/90 text-indigo-700 dark:text-indigo-300 border-indigo-500/35',
+  'Sholat Istikharah & Doa': 'bg-white/95 dark:bg-[#0E181E]/90 text-sky-700 dark:text-sky-300 border-sky-500/35',
+  'Sedekah, Zakat & Wakaf': 'bg-white/95 dark:bg-[#0B1C14]/90 text-emerald-700 dark:text-emerald-300 border-emerald-500/35',
+  'Haji & Umrah': 'bg-white/95 dark:bg-[#1D160A]/90 text-amber-700 dark:text-amber-300 border-amber-500/35',
+  'Taubat & Akhirat': 'bg-white/95 dark:bg-[#181020]/90 text-violet-700 dark:text-violet-300 border-violet-500/35',
+  'Ramadhan & Puasa': 'bg-white/95 dark:bg-[#0B1B18]/90 text-teal-700 dark:text-teal-300 border-teal-500/35',
+  'Parenting & Orang Tua': 'bg-white/95 dark:bg-[#1C120E]/90 text-rose-700 dark:text-rose-300 border-rose-500/35',
   'Fiqih Ibadah': 'bg-white/95 dark:bg-[#0D1A10]/90 text-emerald-700 dark:text-emerald-300 border-emerald-500/35',
   'Keluarga & Rumah Tangga': 'bg-white/95 dark:bg-[#1B0E15]/90 text-pink-700 dark:text-pink-300 border-pink-500/35',
   'Rezeki & Muamalah': 'bg-white/95 dark:bg-[#1C160A]/90 text-amber-700 dark:text-amber-300 border-amber-500/35',

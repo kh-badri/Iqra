@@ -135,12 +135,12 @@ export function BelajarMainView({ initialTab = 'modul' }: BelajarMainViewProps =
     {
       title: 'Video Kajian Asatidz',
       arabic: 'المحاضرات المرئية',
-      desc: '60 kajian tematik terverifikasi: fiqih, rumah tangga, rezeki, hati tenang, tafsir, dan sirah.',
+      desc: '131 kajian dalam 16 tema: menikah, tahajud, istikharah, sedekah, haji & umrah, ramadhan, dan lainnya.',
       onClick: () => setActiveTab('kajian'),
       actionLabel: 'Tonton Kajian',
       icon: PlayCircle,
-      badge: '60 Video',
-      stats: '6 Channel Resmi',
+      badge: '131 Video',
+      stats: '16 Tema · 6 Channel',
       bg: 'bg-pastel-yellow',
       textColor: 'text-pastel-yellow-text',
     },
@@ -167,7 +167,7 @@ export function BelajarMainView({ initialTab = 'modul' }: BelajarMainViewProps =
               ) : (
                 <>
                   <Tv className="w-3.5 h-3.5" />
-                  <span>6 Channel Resmi · 60 Video Terverifikasi</span>
+                  <span>6 Channel Resmi · 131 Video · 16 Tema</span>
                 </>
               )}
             </div>
