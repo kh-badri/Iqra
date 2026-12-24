@@ -11,6 +11,7 @@ import {
 } from '@/features/calendar/calendarService';
 import type { HijriDetails, UpcomingFastingItem, SunnahFastingInfo } from '@/features/calendar/types';
 import { MapPin, Clock, ArrowRight, Calendar, Sparkles } from 'lucide-react';
+import { IslamicStarPattern } from './HomeIslamicOrnaments';
 
 export function HomePrayerCard() {
   const { city, nextPrayer, prayerList, now } = usePrayerTimes();
@@ -77,11 +78,17 @@ export function HomePrayerCard() {
     <div className="space-y-3">
       {/* ── CARD 1 (DI ATAS): Tanggal Hari Ini & Jadwal Sholat (Lebih Ramping & Kompak) ── */}
       <div className="relative overflow-hidden rounded-card bg-primary-gradient text-[#0D3B13] shadow-elevated p-3.5 sm:p-4.5 card-highlight">
-        {/* Dekorasi lingkaran transparan (statik GPU-friendly untuk performa tinggi di HP spek rendah) */}
+        {/* Ornamen Islami geometris bintang 8 berputar sangat halus (GPU-only transform) */}
+        <IslamicStarPattern
+          size={190}
+          className="absolute -top-14 -right-14 text-[#0D3B13]/15 animate-islamic-spin"
+        />
+        {/* Kilau cahaya lembut melintas periodik (GPU-only transform) */}
         <div
-          className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/20 pointer-events-none"
+          className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none animate-sheen-sweep"
           aria-hidden
         />
+        {/* Dekorasi lingkaran transparan lembut */}
         <div
           className="absolute -bottom-16 -left-16 w-52 h-52 rounded-full bg-white/15 pointer-events-none"
           aria-hidden

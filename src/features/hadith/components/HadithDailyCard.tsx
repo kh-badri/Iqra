@@ -5,13 +5,20 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
-import { Sparkles, ArrowRight, Bookmark, Copy, Share2, Check, User } from 'lucide-react';
+import { Sparkles, ArrowRight, Bookmark, Copy, Share2, Check, User, ChevronDown, ChevronUp } from 'lucide-react';
 import type { HadithItem } from '../types';
 import { db } from '@/lib/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 
-export function HadithDailyCard({ hadith }: { hadith: HadithItem | null }) {
+export function HadithDailyCard({
+  hadith,
+  themeLabel,
+}: {
+  hadith: HadithItem | null;
+  themeLabel?: string;
+}) {
   const [copied, setCopied] = React.useState(false);
+  const [expanded, setExpanded] = React.useState(false);
 
   const bookmarks = useLiveQuery(
     () => (hadith ? db.bookmarks.where('refId').equals(`hadith-${hadith.id}`).toArray() : []),
@@ -19,8 +26,14 @@ export function HadithDailyCard({ hadith }: { hadith: HadithItem | null }) {
   );
   const isBookmarked = Boolean(bookmarks && bookmarks.length > 0);
 
+  // Reset lipatan saat hadits berganti hari
+  React.useEffect(() => {
+    setExpanded(false);
+  }, [hadith?.id]);
+
   if (!hadith) return null;
 
+  const isLongHadith = hadith.arabic.length > 420 || hadith.translation.length > 420;
   const formattedShareText = `${hadith.arabic}\n\n"${hadith.translation}"\n\n(HR. ${hadith.sourceRef} - Derajat: ${hadith.grade})`;
 
   const handleCopy = () => {
@@ -68,16 +81,21 @@ export function HadithDailyCard({ hadith }: { hadith: HadithItem | null }) {
   return (
     <Card className="p-5 sm:p-6 space-y-4 bg-surface border-border shadow-card">
       {/* Header Hadits Harian */}
-      <div className="flex items-center justify-between border-b border-border pb-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border pb-3">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-pastel-yellow flex items-center justify-center text-warning">
-            <Sparkles className="w-4 h-4 fill-warning" />
+            <Sparkles className="w-4 h-4 fill-warning animate-star-twinkle" />
           </div>
           <span className="text-xs font-extrabold uppercase tracking-wider text-warning">
             Hadits Hari Ini
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {themeLabel && (
+            <Chip variant="secondary" className="text-[10px] py-0.5 px-2 font-bold">
+              {themeLabel}
+            </Chip>
+          )}
           <Chip variant="pastel-green" className="text-[10px] py-0.5 px-2 font-bold">
             {hadith.grade}
           </Chip>
@@ -95,17 +113,46 @@ export function HadithDailyCard({ hadith }: { hadith: HadithItem | null }) {
       </div>
 
       {/* Teks Arab Hadits */}
-      <p
-        dir="rtl"
-        className="font-arabic text-xl sm:text-2xl md:text-3xl text-right leading-[2.4] tracking-wide text-text-primary select-text font-medium"
-      >
-        {hadith.arabic}
-      </p>
+      <div className="relative">
+        <p
+          dir="rtl"
+          className={`font-arabic text-xl sm:text-2xl md:text-[26px] text-right leading-[2.3] tracking-wide text-text-primary select-text font-medium ${
+            isLongHadith && !expanded ? 'line-clamp-4' : ''
+          }`}
+        >
+          {hadith.arabic}
+        </p>
+      </div>
 
       {/* Terjemahan */}
-      <p className="text-xs sm:text-sm text-text-secondary italic leading-relaxed select-text">
-        "{hadith.translation}"
+      <p
+        className={`text-xs sm:text-sm text-text-secondary italic leading-relaxed select-text ${
+          isLongHadith && !expanded ? 'line-clamp-4' : ''
+        }`}
+      >
+        &ldquo;{hadith.translation}&rdquo;
       </p>
+
+      {/* Tombol ringkas/perluas bila hadits panjang */}
+      {isLongHadith && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="inline-flex items-center gap-1 text-xs font-bold text-primary-text hover:text-primary transition-colors active:scale-95"
+        >
+          {expanded ? (
+            <>
+              <ChevronUp className="w-3.5 h-3.5" />
+              <span>Tampilkan Ringkas</span>
+            </>
+          ) : (
+            <>
+              <ChevronDown className="w-3.5 h-3.5" />
+              <span>Baca Selengkapnya</span>
+            </>
+          )}
+        </button>
+      )}
 
       {/* Footer Aksi (min 44px touch targets) */}
       <div className="pt-3 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">

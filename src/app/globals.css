@@ -208,6 +208,28 @@ button, a, input, select, textarea {
   100% { transform: scale(1); }
 }
 
+@keyframes islamic-spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes crescent-sway {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50%       { transform: rotate(4deg) translateY(-1.5px); }
+}
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.45; transform: scale(0.85); }
+}
+
+@keyframes sheen-sweep {
+  0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  12%  { opacity: 0.35; }
+  28%  { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+
 /* ─── Animation Utility Classes ──────────────────────────────────────── */
 .animate-fade-in-up {
   animation: fade-in-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -248,6 +270,26 @@ button, a, input, select, textarea {
 
 .animate-spring-bounce {
   animation: spring-bounce 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-islamic-spin {
+  animation: islamic-spin-slow 90s linear infinite;
+  will-change: transform;
+}
+
+.animate-crescent-sway {
+  animation: crescent-sway 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 3.2s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.animate-sheen-sweep {
+  animation: sheen-sweep 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
 }
 
 /* Stagger delays */
@@ -309,7 +351,11 @@ button, a, input, select, textarea {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .animate-hero-float {
+  .animate-hero-float,
+  .animate-islamic-spin,
+  .animate-crescent-sway,
+  .animate-star-twinkle,
+  .animate-sheen-sweep {
     animation: none !important;
   }
 }

@@ -1,15 +1,13 @@
 import Link from 'next/link';
-import { Sparkles, ArrowRight, NotebookPen } from 'lucide-react';
+import { ArrowRight, NotebookPen } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Chip';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { InstallPrompt } from '@/components/ui/InstallPrompt';
 import { LastReadCard } from '@/features/home/components/LastReadCard';
 import { HomePrayerCard } from '@/features/home/components/HomePrayerCard';
 import { HomeGreeting } from '@/features/home/components/HomeGreeting';
-import { getDailyHadith } from '@/features/hadith/services/hadithService';
-import { HadithDailyCard } from '@/features/hadith/components/HadithDailyCard';
+import { HomeDailyInspiration } from '@/features/home/components/HomeDailyInspiration';
+import { IslamicStarPattern } from '@/features/home/components/HomeIslamicOrnaments';
 import {
   QuranIcon,
   KaabaIcon,
@@ -171,25 +169,35 @@ const features = [
   },
 ];
 
-export default async function HomePage() {
-  const dailyHadith = await getDailyHadith();
-
+export default function HomePage() {
   return (
-    <div className="relative space-y-6 sm:space-y-7 animate-fade-in-up pb-6 overflow-x-hidden max-w-full">
-      {/* Organic Blob Background Accent - Cleanly clipped inside container to eliminate mobile horizontal wobble */}
+    <div className="relative space-y-6 sm:space-y-7 pb-6 overflow-x-hidden max-w-full">
+      {/* Ornamen Latar Islami & Blob Halus (100% GPU transform, bebas wobble horizontal) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden>
-        <div className="absolute -top-14 -right-12 w-72 h-72 bg-pastel-green opacity-40 organic-blob" />
-        <div className="absolute top-96 -left-16 w-64 h-64 bg-pastel-yellow opacity-30 organic-blob" />
+        <div className="absolute -top-14 -right-12 w-72 h-72 bg-pastel-green opacity-45 organic-blob animate-hero-float" />
+        <div className="absolute top-96 -left-16 w-64 h-64 bg-pastel-yellow opacity-30 organic-blob animate-hero-float delay-200" />
+        <IslamicStarPattern
+          size={240}
+          className="absolute -top-10 -right-10 text-primary/10 dark:text-primary/15 animate-islamic-spin"
+        />
+        <IslamicStarPattern
+          size={180}
+          className="absolute top-[520px] -left-14 text-primary/10 dark:text-primary/15 animate-islamic-spin"
+        />
       </div>
 
       {/* ── 1. Sapaan & Salam Bersih (Dinamis Tamu / Akun Google) ────── */}
-      <HomeGreeting />
+      <div className="animate-fade-in-up">
+        <HomeGreeting />
+      </div>
 
       {/* ── 2. Hero Card: Jadwal Sholat Berikutnya (Lime Gradient) ───── */}
-      <HomePrayerCard />
+      <div className="animate-fade-in-up delay-40">
+        <HomePrayerCard />
+      </div>
 
       {/* ── 3. Quick Actions: Baris Ikon Pastel (Scroll-Snap Horizontal) ─ */}
-      <div>
+      <div className="animate-fade-in-up delay-80">
         <div className="flex items-center justify-between mb-2.5 px-0.5">
           <h2 className="text-sm font-extrabold text-text-primary tracking-tight">
             Akses Cepat
@@ -221,10 +229,12 @@ export default async function HomePage() {
       </div>
 
       {/* ── 4. Lanjutkan Membaca Terakhir (IndexedDB) ─────────────────── */}
-      <LastReadCard />
+      <div className="animate-fade-in-up delay-120">
+        <LastReadCard />
+      </div>
 
       {/* ── 5. Katalog 10 Fitur Utama (Fresh Rounded Cards) ─────────── */}
-      <div>
+      <div className="animate-fade-in-up delay-160">
         <SectionHeader
           title="Layanan &amp; Fitur Lengkap"
           subtitle="Pilih panduan ibadah atau modul syar'i yang ingin Anda pelajari"
@@ -273,64 +283,20 @@ export default async function HomePage() {
         </div>
       </div>
 
-      {/* ── 6. Inspirasi Firman & Sabda Hari Ini ──────────────────────── */}
-      <div>
+      {/* ── 6. Inspirasi Firman & Sabda Hari Ini (Dinamis Harian & Musiman Hijriah) ─ */}
+      <div className="animate-fade-in-up delay-200">
         <SectionHeader
           title="Inspirasi Hari Ini"
-          subtitle="Renungan firman Allah dan hadits shahih Rasulullah ﷺ"
+          subtitle="Renungan firman Allah &amp; hadits shahih — berganti setiap hari sesuai kalender Hijriah"
           accent
         />
-
-        {/* Ayat Al-Qur'an Card */}
-        <Card className="p-5 sm:p-6 space-y-4 bg-surface border-border shadow-card">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-pastel-yellow text-warning flex items-center justify-center shadow-subtle">
-                <Sparkles className="w-4 h-4 fill-warning" />
-              </div>
-              <span className="text-xs font-extrabold text-warning uppercase tracking-wider">
-                QS. Al-Baqarah : 185
-              </span>
-            </div>
-            <Chip variant="pastel-green" className="text-[10px] py-0.5 px-2.5 font-bold">
-              Al-Qur'an
-            </Chip>
-          </div>
-
-          <p
-            dir="rtl"
-            className="font-arabic text-xl sm:text-2xl text-right leading-loose text-text-primary select-text font-medium"
-          >
-            شَهْرُ رَمَضَانَ الَّذِي أُنْزِلَ فِيهِ الْقُرْآنُ هُدًى لِلنَّاسِ وَبَيِّنَاتٍ مِنَ الْهُدَىٰ وَالْفُرْقَانِ
-          </p>
-
-          <p className="text-xs sm:text-sm text-text-secondary italic leading-relaxed select-text">
-            &ldquo;Bulan Ramadan adalah (bulan) yang di dalamnya diturunkan Al-Qur'an, sebagai
-            petunjuk bagi manusia dan penjelasan-penjelasan mengenai petunjuk itu dan
-            pembeda (antara yang benar dan yang batil).&rdquo;
-          </p>
-
-          <div className="pt-2 flex items-center justify-between border-t border-border">
-            <span className="text-[11px] text-text-muted">
-              Mushaf Standar RI · Kemenag
-            </span>
-            <Link href="/quran/">
-              <Button variant="ghost" size="sm" className="text-xs font-bold text-primary-text gap-1 group rounded-pill">
-                <span>Baca Surah</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </Button>
-            </Link>
-          </div>
-        </Card>
-
-        {/* Hadits Harian */}
-        <div className="mt-4">
-          <HadithDailyCard hadith={dailyHadith} />
-        </div>
+        <HomeDailyInspiration />
       </div>
 
       {/* ── 8. Install PWA Prompt ────────────────────────────────────── */}
-      <InstallPrompt />
+      <div className="animate-fade-in-up delay-240">
+        <InstallPrompt />
+      </div>
     </div>
   );
 }
