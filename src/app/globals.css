@@ -224,10 +224,53 @@ button, a, input, select, textarea {
 }
 
 @keyframes sheen-sweep {
-  0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-  12%  { opacity: 0.35; }
-  28%  { transform: translateX(220%) skewX(-18deg); opacity: 0; }
-  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+  0%   { transform: translate3d(-120%, 0, 0); opacity: 0; }
+  15%  { opacity: 0.65; }
+  35%  { transform: translate3d(240%, 0, 0); opacity: 0; }
+  100% { transform: translate3d(240%, 0, 0); opacity: 0; }
+}
+
+@keyframes medallion-cw {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes medallion-ccw {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
+}
+
+@keyframes lantern-swing {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+
+@keyframes lantern-swing-alt {
+  0%, 100% { transform: rotate(7deg); }
+  50%      { transform: rotate(-7deg); }
+}
+
+@keyframes lantern-glow {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50%      { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes star-twinkle-bright {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.68); }
+}
+
+@keyframes mote-rise {
+  0%   { transform: translateY(0) scale(0.8); opacity: 0; }
+  20%  { opacity: 0.85; }
+  80%  { opacity: 0.5; }
+  100% { transform: translateY(-96px) scale(1.1); opacity: 0; }
+}
+
+@keyframes orb-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33%      { transform: translate3d(14px, -16px, 0) scale(1.08); }
+  66%      { transform: translate3d(-10px, 10px, 0) scale(0.96); }
 }
 
 /* ─── Animation Utility Classes ──────────────────────────────────────── */
@@ -290,6 +333,46 @@ button, a, input, select, textarea {
 .animate-sheen-sweep {
   animation: sheen-sweep 9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform, opacity;
+}
+
+.animate-medallion-cw {
+  animation: medallion-cw 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-medallion-ccw {
+  animation: medallion-ccw 16s linear infinite;
+  will-change: transform;
+}
+
+.animate-lantern-swing {
+  animation: lantern-swing 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-lantern-swing-alt {
+  animation: lantern-swing-alt 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-lantern-glow {
+  animation: lantern-glow 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-star-twinkle-bright {
+  animation: star-twinkle-bright 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-mote-rise {
+  animation: mote-rise 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-orb-drift {
+  animation: orb-drift 12s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* Stagger delays */
@@ -355,7 +438,15 @@ button, a, input, select, textarea {
   .animate-islamic-spin,
   .animate-crescent-sway,
   .animate-star-twinkle,
-  .animate-sheen-sweep {
+  .animate-sheen-sweep,
+  .animate-medallion-cw,
+  .animate-medallion-ccw,
+  .animate-lantern-swing,
+  .animate-lantern-swing-alt,
+  .animate-lantern-glow,
+  .animate-star-twinkle-bright,
+  .animate-mote-rise,
+  .animate-orb-drift {
     animation: none !important;
   }
 }

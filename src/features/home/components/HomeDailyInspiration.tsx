@@ -14,7 +14,7 @@ import {
   type ResolvedDailyInspiration,
   type InspirationTone,
 } from '../services/dailyInspirationService';
-import { IslamicStarPattern, CrescentStarsMark } from './HomeIslamicOrnaments';
+import { ColorfulIslamicMedallion, CrescentStarsMark } from './HomeIslamicOrnaments';
 import { cn } from '@/lib/utils';
 
 const TONE_STYLES: Record<
@@ -186,11 +186,11 @@ export function HomeDailyInspiration() {
             tone.bannerBorder
           )}
         >
-          <IslamicStarPattern
-            size={120}
-            className={cn('absolute -right-6 -top-8 animate-islamic-spin', tone.watermarkText)}
+          <ColorfulIslamicMedallion
+            size={88}
+            className="absolute -right-6 -top-5 opacity-70"
           />
-          <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <div className="relative z-10 flex items-center gap-3 min-w-0 pr-16 sm:pr-20">
             <div
               className={cn(
                 'w-10 h-10 rounded-full bg-surface/80 dark:bg-surface/40 border border-white/60 dark:border-white/10 flex items-center justify-center flex-shrink-0 shadow-subtle',
@@ -232,12 +232,12 @@ export function HomeDailyInspiration() {
 
       {/* Ayat Al-Qur'an Hari Ini */}
       <Card className="relative overflow-hidden p-5 sm:p-6 space-y-4 bg-surface border-border shadow-card">
-        <IslamicStarPattern
-          size={150}
-          className={cn('absolute -top-10 -right-10 animate-islamic-spin', tone.watermarkText)}
+        <ColorfulIslamicMedallion
+          size={104}
+          className="absolute -top-8 -right-8 opacity-55"
         />
 
-        <div className="relative z-10 flex items-center justify-between gap-2 flex-wrap border-b border-border pb-3">
+        <div className="relative z-10 flex items-center justify-between gap-2 flex-wrap border-b border-border pb-3 pr-10 sm:pr-12">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-pastel-yellow text-warning flex items-center justify-center shadow-subtle">
               <Sparkles className="w-4 h-4 fill-warning animate-star-twinkle" />

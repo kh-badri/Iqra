@@ -7,7 +7,7 @@ import { LastReadCard } from '@/features/home/components/LastReadCard';
 import { HomePrayerCard } from '@/features/home/components/HomePrayerCard';
 import { HomeGreeting } from '@/features/home/components/HomeGreeting';
 import { HomeDailyInspiration } from '@/features/home/components/HomeDailyInspiration';
-import { IslamicStarPattern } from '@/features/home/components/HomeIslamicOrnaments';
+import { ColorfulIslamicMedallion } from '@/features/home/components/HomeIslamicOrnaments';
 import {
   QuranIcon,
   KaabaIcon,
@@ -172,17 +172,18 @@ const features = [
 export default function HomePage() {
   return (
     <div className="relative space-y-6 sm:space-y-7 pb-6 overflow-x-hidden max-w-full">
-      {/* Ornamen Latar Islami & Blob Halus (100% GPU transform, bebas wobble horizontal) */}
+      {/* Ornamen Latar Islami Berwarna & Orb Halus (100% GPU transform, bebas wobble horizontal) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden>
-        <div className="absolute -top-14 -right-12 w-72 h-72 bg-pastel-green opacity-45 organic-blob animate-hero-float" />
-        <div className="absolute top-96 -left-16 w-64 h-64 bg-pastel-yellow opacity-30 organic-blob animate-hero-float delay-200" />
-        <IslamicStarPattern
-          size={240}
-          className="absolute -top-10 -right-10 text-primary/10 dark:text-primary/15 animate-islamic-spin"
+        <div className="absolute -top-14 -right-12 w-72 h-72 bg-pastel-green opacity-55 organic-blob animate-orb-drift" />
+        <div className="absolute top-96 -left-16 w-64 h-64 bg-pastel-yellow opacity-45 organic-blob animate-orb-drift delay-200" />
+        <div className="absolute top-[980px] -right-16 w-64 h-64 bg-pastel-cyan opacity-40 organic-blob animate-orb-drift delay-120" />
+        <ColorfulIslamicMedallion
+          size={168}
+          className="absolute -top-10 -right-8 opacity-50"
         />
-        <IslamicStarPattern
-          size={180}
-          className="absolute top-[520px] -left-14 text-primary/10 dark:text-primary/15 animate-islamic-spin"
+        <ColorfulIslamicMedallion
+          size={140}
+          className="absolute top-[520px] -left-12 opacity-40"
         />
       </div>
 

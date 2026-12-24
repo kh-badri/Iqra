@@ -11,7 +11,11 @@ import {
 } from '@/features/calendar/calendarService';
 import type { HijriDetails, UpcomingFastingItem, SunnahFastingInfo } from '@/features/calendar/types';
 import { MapPin, Clock, ArrowRight, Calendar, Sparkles } from 'lucide-react';
-import { IslamicStarPattern } from './HomeIslamicOrnaments';
+import {
+  HangingLanternScene,
+  MosqueSkylineAccent,
+  FloatingLightMotes,
+} from './HomeIslamicOrnaments';
 
 export function HomePrayerCard() {
   const { city, nextPrayer, prayerList, now } = usePrayerTimes();
@@ -36,13 +40,14 @@ export function HomePrayerCard() {
   }, []);
 
   const masehiFormatted = React.useMemo(() => {
+    if (!mounted) return '';
     return new Intl.DateTimeFormat('id-ID', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     }).format(now || new Date());
-  }, [now]);
+  }, [mounted, now]);
 
   // Ambil hanya 5 sholat fardhu utama: Subuh, Dzuhur, Ashar, Maghrib, Isya
   const fardhuPrayers = React.useMemo(() => {
@@ -76,25 +81,22 @@ export function HomePrayerCard() {
 
   return (
     <div className="space-y-3">
-      {/* ── CARD 1 (DI ATAS): Tanggal Hari Ini & Jadwal Sholat (Lebih Ramping & Kompak) ── */}
-      <div className="relative overflow-hidden rounded-card bg-primary-gradient text-[#0D3B13] shadow-elevated p-3.5 sm:p-4.5 card-highlight">
-        {/* Ornamen Islami geometris bintang 8 berputar sangat halus (GPU-only transform) */}
-        <IslamicStarPattern
-          size={190}
-          className="absolute -top-14 -right-14 text-[#0D3B13]/15 animate-islamic-spin"
-        />
+      {/* ── CARD 1 (DI ATAS): Tanggal Hari Ini & Jadwal Sholat (Dengan Animasi Islami Berwarna) ── */}
+      <div className="relative isolate overflow-hidden rounded-card bg-primary-gradient text-[#0D3B13] shadow-elevated p-3.5 sm:p-4.5 card-highlight">
+        {/* Partikel cahaya keemasan halus melayang */}
+        <FloatingLightMotes />
+        {/* Lentera Fanous Emas-Toska Mengayun + Bulan Sabit & Bintang Berkelip */}
+        <HangingLanternScene className="absolute -top-1 -right-2 sm:right-36 md:right-40 w-[136px] sm:w-[164px] h-auto opacity-85 sm:opacity-90" />
+        {/* Siluet Kubah & Menara Masjid Berlapis */}
+        <MosqueSkylineAccent className="absolute bottom-0 right-0 w-[190px] sm:w-[240px] h-auto opacity-85" />
         {/* Kilau cahaya lembut melintas periodik (GPU-only transform) */}
         <div
-          className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none animate-sheen-sweep"
+          className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none animate-sheen-sweep"
           aria-hidden
         />
         {/* Dekorasi lingkaran transparan lembut */}
         <div
           className="absolute -bottom-16 -left-16 w-52 h-52 rounded-full bg-white/15 pointer-events-none"
-          aria-hidden
-        />
-        <div
-          className="absolute top-1/2 right-1/4 w-24 h-24 rounded-full bg-white/10 pointer-events-none"
           aria-hidden
         />
 
@@ -134,7 +136,7 @@ export function HomePrayerCard() {
 
             <Link
               href="/sholat/"
-              className="inline-flex items-center gap-1.5 text-xs text-[#0D3B13] bg-white/40 hover:bg-white/50 px-2.5 py-1 rounded-pill border border-white/40 self-start sm:self-auto transition-all duration-150 active:scale-95 shadow-subtle font-bold"
+              className="inline-flex items-center gap-1.5 text-xs text-[#0D3B13] bg-white/75 hover:bg-white/90 px-2.5 py-1 rounded-pill border border-white/60 self-start sm:self-auto transition-all duration-150 active:scale-95 shadow-subtle font-bold"
               title="Ubah Kota Jadwal Sholat"
             >
               <MapPin className="w-3 h-3 text-[#0D3B13] shrink-0" />
