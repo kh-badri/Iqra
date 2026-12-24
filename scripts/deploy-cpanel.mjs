@@ -1,4 +1,4 @@
-import { execSync } from 'child_process';
+import { execSync, execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
@@ -83,16 +83,18 @@ for (const item of existingItems) {
 // Salin semua file dari out ke .cpanel-repo
 fs.cpSync(OUT_DIR, CPANEL_REPO_DIR, { recursive: true });
 
-// 7. Commit dan Push secara linier (mencegah konflik diverging / non-fast-forward selamanya)
+// 7. Commit dan Push secara linier dengan pesan commit khusus per update
 execSync('git add -A', { cwd: CPANEL_REPO_DIR, stdio: 'inherit' });
 
 const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+const customMessage = process.argv.slice(2).join(' ').trim();
+const commitMessage = customMessage || `chore(cpanel): build produksi statis ${timestamp}`;
 let hasChanges = false;
 try {
   const status = execSync('git status --porcelain', { cwd: CPANEL_REPO_DIR, encoding: 'utf8' }).trim();
   if (status.length > 0) {
     hasChanges = true;
-    execSync(`git commit -m "cPanel Production Build (Web Push & Cron Enabled) - ${timestamp}"`, { cwd: CPANEL_REPO_DIR, stdio: 'inherit' });
+    execFileSync('git', ['commit', '-m', commitMessage], { cwd: CPANEL_REPO_DIR, stdio: 'inherit' });
   } else {
     console.log('ℹ️ Tidak ada perubahan file pada build produksi.');
   }

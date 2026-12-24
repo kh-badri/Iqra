@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useTheme } from 'next-themes';
+import { switchThemeSmoothly } from '@/theme/smoothThemeSwitch';
 import {
   Moon,
   Sun,
@@ -156,7 +157,7 @@ export default function PengaturanPage() {
         <div className="grid grid-cols-3 gap-2.5 pt-1">
           <button
             type="button"
-            onClick={() => setTheme('light')}
+            onClick={(e) => switchThemeSmoothly('light', setTheme, e)}
             className={`p-3.5 rounded-button border flex flex-col items-center gap-2 transition-all duration-200 active:scale-95 min-h-[56px] ${
               theme === 'light'
                 ? 'bg-primary-gradient text-on-primary font-bold shadow-card border-transparent ring-2 ring-primary/30'
@@ -169,7 +170,7 @@ export default function PengaturanPage() {
 
           <button
             type="button"
-            onClick={() => setTheme('dark')}
+            onClick={(e) => switchThemeSmoothly('dark', setTheme, e)}
             className={`p-3.5 rounded-button border flex flex-col items-center gap-2 transition-all duration-200 active:scale-95 min-h-[56px] ${
               theme === 'dark'
                 ? 'bg-primary-gradient text-on-primary font-bold shadow-card border-transparent ring-2 ring-primary/30'
@@ -182,7 +183,7 @@ export default function PengaturanPage() {
 
           <button
             type="button"
-            onClick={() => setTheme('system')}
+            onClick={(e) => switchThemeSmoothly('system', setTheme, e)}
             className={`p-3.5 rounded-button border flex flex-col items-center gap-2 transition-all duration-200 active:scale-95 min-h-[56px] ${
               theme === 'system'
                 ? 'bg-primary-gradient text-on-primary font-bold shadow-card border-transparent ring-2 ring-primary/30'
