@@ -10,11 +10,12 @@ import {
   getUpcomingFastings,
 } from '@/features/calendar/calendarService';
 import type { HijriDetails, UpcomingFastingItem, SunnahFastingInfo } from '@/features/calendar/types';
-import { MapPin, Clock, ArrowRight, Calendar, Sparkles } from 'lucide-react';
+import { MapPin, Clock, ArrowRight, Calendar } from 'lucide-react';
 import {
   HangingLanternScene,
   MosqueSkylineAccent,
   FloatingLightMotes,
+  BedugMasjidAnimated,
 } from './HomeIslamicOrnaments';
 
 export function HomePrayerCard() {
@@ -233,8 +234,8 @@ export function HomePrayerCard() {
         >
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-pastel-green text-primary-text flex items-center justify-center shrink-0 border border-primary/20 shadow-subtle group-hover:scale-105 transition-transform">
-                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
+              <div className="w-12 h-11 sm:w-14 sm:h-12 rounded-xl bg-pastel-green/60 dark:bg-pastel-green/20 flex items-center justify-center shrink-0 border border-primary/20 shadow-subtle group-hover:scale-105 transition-transform px-0.5 overflow-visible">
+                <BedugMasjidAnimated width={48} className="w-[44px] sm:w-[50px] h-auto" />
               </div>
 
               <div className="min-w-0">

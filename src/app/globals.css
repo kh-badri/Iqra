@@ -273,6 +273,53 @@ button, a, input, select, textarea {
   66%      { transform: translate3d(-10px, 10px, 0) scale(0.96); }
 }
 
+@keyframes bedug-mallet-hit {
+  0%, 58%, 100% { transform: rotate(0deg); }
+  12%           { transform: rotate(-28deg); }
+  22%           { transform: rotate(3deg); }
+  30%           { transform: rotate(-18deg); }
+  38%           { transform: rotate(2deg); }
+  48%           { transform: rotate(-10deg); }
+}
+
+@keyframes bedug-drum-pulse {
+  0%, 20%, 36%, 56%, 100% { transform: scale(1); }
+  23%                     { transform: scale(1.045); }
+  39%                     { transform: scale(1.03); }
+}
+
+@keyframes sound-ripple {
+  0%, 18%   { transform: scale(0.8); opacity: 0; }
+  26%       { opacity: 0.9; }
+  44%       { transform: scale(1.22); opacity: 0; }
+  100%      { transform: scale(1.22); opacity: 0; }
+}
+
+@keyframes rehal-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3.5px); }
+}
+
+@keyframes tasbih-sway {
+  0%, 100% { transform: rotate(-4.5deg); }
+  50%      { transform: rotate(4.5deg); }
+}
+
+@keyframes tasbih-bead-glow {
+  0%, 100% { opacity: 0.35; transform: scale(0.88); }
+  50%      { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes ribbon-wave {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+
+@keyframes window-warm-glow {
+  0%, 100% { opacity: 0.68; }
+  50%      { opacity: 1; }
+}
+
 /* ─── Animation Utility Classes ──────────────────────────────────────── */
 .animate-fade-in-up {
   animation: fade-in-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -375,6 +422,46 @@ button, a, input, select, textarea {
   will-change: transform;
 }
 
+.animate-bedug-mallet-hit {
+  animation: bedug-mallet-hit 2.8s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+  will-change: transform;
+}
+
+.animate-bedug-drum-pulse {
+  animation: bedug-drum-pulse 2.8s ease-out infinite;
+  will-change: transform;
+}
+
+.animate-sound-ripple {
+  animation: sound-ripple 2.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-rehal-float {
+  animation: rehal-float 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-tasbih-sway {
+  animation: tasbih-sway 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-tasbih-bead-glow {
+  animation: tasbih-bead-glow 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ribbon-wave {
+  animation: ribbon-wave 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-window-warm-glow {
+  animation: window-warm-glow 3.2s ease-in-out infinite;
+  will-change: opacity;
+}
+
 /* Stagger delays */
 .delay-40  { animation-delay: 40ms; }
 .delay-80  { animation-delay: 80ms; }
@@ -446,7 +533,15 @@ button, a, input, select, textarea {
   .animate-lantern-glow,
   .animate-star-twinkle-bright,
   .animate-mote-rise,
-  .animate-orb-drift {
+  .animate-orb-drift,
+  .animate-bedug-mallet-hit,
+  .animate-bedug-drum-pulse,
+  .animate-sound-ripple,
+  .animate-rehal-float,
+  .animate-tasbih-sway,
+  .animate-tasbih-bead-glow,
+  .animate-ribbon-wave,
+  .animate-window-warm-glow {
     animation: none !important;
   }
 }

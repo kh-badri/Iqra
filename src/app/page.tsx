@@ -7,7 +7,10 @@ import { LastReadCard } from '@/features/home/components/LastReadCard';
 import { HomePrayerCard } from '@/features/home/components/HomePrayerCard';
 import { HomeGreeting } from '@/features/home/components/HomeGreeting';
 import { HomeDailyInspiration } from '@/features/home/components/HomeDailyInspiration';
-import { ColorfulIslamicMedallion } from '@/features/home/components/HomeIslamicOrnaments';
+import {
+  MihrabArchSilhouette,
+  FloatingCrescentStars,
+} from '@/features/home/components/HomeIslamicOrnaments';
 import {
   QuranIcon,
   KaabaIcon,
@@ -177,13 +180,13 @@ export default function HomePage() {
         <div className="absolute -top-14 -right-12 w-72 h-72 bg-pastel-green opacity-55 organic-blob animate-orb-drift" />
         <div className="absolute top-96 -left-16 w-64 h-64 bg-pastel-yellow opacity-45 organic-blob animate-orb-drift delay-200" />
         <div className="absolute top-[980px] -right-16 w-64 h-64 bg-pastel-cyan opacity-40 organic-blob animate-orb-drift delay-120" />
-        <ColorfulIslamicMedallion
-          size={168}
-          className="absolute -top-10 -right-8 opacity-50"
+        <MihrabArchSilhouette
+          size={170}
+          className="absolute -top-6 -right-4 opacity-55"
         />
-        <ColorfulIslamicMedallion
-          size={140}
-          className="absolute top-[520px] -left-12 opacity-40"
+        <FloatingCrescentStars
+          size={152}
+          className="absolute top-[520px] -left-10 opacity-45"
         />
       </div>
 

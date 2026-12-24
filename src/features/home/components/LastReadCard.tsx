@@ -2,11 +2,12 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { BookOpen, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { BookBookmarkAnimated } from '@/features/home/components/HomeIslamicOrnaments';
 
 export function LastReadCard() {
   const lastReadList = useLiveQuery(() => db.lastRead.toArray(), []);
@@ -16,7 +17,7 @@ export function LastReadCard() {
     <Card className="p-4 sm:p-5 bg-surface border-border hover:border-primary/40 transition-all duration-200 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex items-center gap-3.5 min-w-0">
         <div className="relative w-12 h-12 rounded-full bg-pastel-green text-primary-text flex items-center justify-center flex-shrink-0 shadow-subtle">
-          <BookOpen className="w-5 h-5 stroke-[2.2]" />
+          <BookBookmarkAnimated size={34} />
           {lastRead && (
             <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-success ring-2 ring-surface flex items-center justify-center">
               <span className="w-1.5 h-1.5 rounded-full bg-white" />

@@ -4,106 +4,540 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * 1. Colorful Dual-Ring Islamic Medallion (Rub el Hizb / Khatam)
- * Bintang geometris 8 sudut berwarna Zamrud, Toska, & Emas.
- * Dua cincin berputar berlawanan arah menggunakan CSS transform murni (GPU 60fps).
+ * 1. Kubah Masjid Bulan & Bintang (Colorful Mosque Dome with Crescent & Stars)
+ * Kubah zamrud-toska dengan menara kembar gading, pintu & jendela berpendar hangat,
+ * bulan sabit emas berayun di puncak kubah, dan bintang berkelip.
+ * 100% inline SVG + CSS GPU transform/opacity.
  */
-export function ColorfulIslamicMedallion({
+export function MosqueDomeMoonStarsIcon({
   className,
-  size = 120,
+  width = 116,
 }: {
   className?: string;
-  size?: number;
+  width?: number;
 }) {
   const uid = React.useId().replace(/:/g, '');
-  const gradGold = `med-gold-${uid}`;
-  const gradEmerald = `med-em-${uid}`;
+  const gDome = `md-dome-${uid}`;
+  const gGold = `md-gold-${uid}`;
+  const gWall = `md-wall-${uid}`;
+  const gGlow = `md-glow-${uid}`;
+  const gHalo = `md-halo-${uid}`;
+  const height = Math.round((width * 84) / 116);
 
   return (
     <svg
-      width={size}
-      height={size}
-      viewBox="0 0 120 120"
+      width={width}
+      height={height}
+      viewBox="0 0 116 84"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       className={cn('pointer-events-none select-none', className)}
     >
       <defs>
-        <linearGradient id={gradGold} x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FDE047" />
-          <stop offset="50%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#D97706" />
+        <linearGradient id={gDome} x1="34" y1="20" x2="82" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" />
+          <stop offset="48%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#047857" />
         </linearGradient>
-        <linearGradient id={gradEmerald} x1="0" y1="120" x2="120" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#10B981" />
-          <stop offset="50%" stopColor="#14B8A6" />
-          <stop offset="100%" stopColor="#6CC51D" />
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="50%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <linearGradient id={gWall} x1="0" y1="54" x2="0" y2="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEFCE8" />
+          <stop offset="100%" stopColor="#D1FAE5" />
+        </linearGradient>
+        <linearGradient id={gGlow} x1="0" y1="60" x2="0" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="100%" stopColor="#F59E0B" />
+        </linearGradient>
+        <radialGradient id={gHalo} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.45" />
+          <stop offset="60%" stopColor="#10B981" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Halo cahaya lembut di belakang kubah */}
+      <circle cx="58" cy="40" r="36" fill={`url(#${gHalo})`} className="animate-lantern-glow" style={{ transformOrigin: '58px 40px' }} />
+
+      {/* Bintang-bintang berkelip */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '26px 18px' }}>
+        <path d="M26 12L27.5 16.5L32 18L27.5 19.5L26 24L24.5 19.5L20 18L24.5 16.5Z" fill="#FDE047" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-160" style={{ transformOrigin: '92px 17px' }}>
+        <path d="M92 12L93.3 15.7L97 17L93.3 18.3L92 22L90.7 18.3L87 17L90.7 15.7Z" fill="#FEF08A" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-240" style={{ transformOrigin: '69px 9px' }}>
+        <path d="M69 5.5L70 8L72.5 9L70 10L69 12.5L68 10L65.5 9L68 8Z" fill="#FFFFFF" />
+      </g>
+      <circle cx="38" cy="9" r="1.4" fill="#6EE7B7" className="animate-star-twinkle" />
+      <circle cx="80" cy="27" r="1.5" fill="#FDE68A" className="animate-star-twinkle delay-120" />
+
+      {/* Menara Kiri */}
+      <g>
+        <rect x="13" y="42" width="10" height="35" rx="1" fill={`url(#${gWall})`} stroke="#0F766E" strokeWidth="0.7" />
+        <rect x="11.5" y="40" width="13" height="3.2" rx="1.2" fill={`url(#${gGold})`} />
+        <path d="M13 40Q18 29 23 40Z" fill={`url(#${gDome})`} />
+        <line x1="18" y1="29" x2="18" y2="24" stroke={`url(#${gGold})`} strokeWidth="1.2" strokeLinecap="round" />
+        <circle cx="18" cy="23.5" r="1.5" fill="#FDE047" />
+        <path d="M16 55V49Q18 46 20 49V55Z" fill={`url(#${gGlow})`} className="animate-window-warm-glow" />
+        <rect x="16" y="61" width="4" height="6" rx="2" fill="#0F766E" fillOpacity="0.45" />
+      </g>
+
+      {/* Menara Kanan */}
+      <g>
+        <rect x="93" y="42" width="10" height="35" rx="1" fill={`url(#${gWall})`} stroke="#0F766E" strokeWidth="0.7" />
+        <rect x="91.5" y="40" width="13" height="3.2" rx="1.2" fill={`url(#${gGold})`} />
+        <path d="M93 40Q98 29 103 40Z" fill={`url(#${gDome})`} />
+        <line x1="98" y1="29" x2="98" y2="24" stroke={`url(#${gGold})`} strokeWidth="1.2" strokeLinecap="round" />
+        <circle cx="98" cy="23.5" r="1.5" fill="#FDE047" />
+        <path d="M96 55V49Q98 46 100 49V55Z" fill={`url(#${gGlow})`} className="animate-window-warm-glow delay-120" />
+        <rect x="96" y="61" width="4" height="6" rx="2" fill="#0F766E" fillOpacity="0.45" />
+      </g>
+
+      {/* Kubah Samping Kiri & Kanan */}
+      <path d="M25 60C25 49 31 44 37 41C43 44 48 49 48 60Z" fill="#0D9488" stroke="#065F46" strokeWidth="0.6" />
+      <path d="M68 60C68 49 73 44 79 41C85 44 91 49 91 60Z" fill="#0D9488" stroke="#065F46" strokeWidth="0.6" />
+
+      {/* Kubah Utama */}
+      <path
+        d="M35 58C35 38 46 28 58 21.5C70 28 81 38 81 58Z"
+        fill={`url(#${gDome})`}
+        stroke="#065F46"
+        strokeWidth="0.8"
+      />
+      {/* Highlight lengkung kubah */}
+      <path d="M44 57C44 43 49 33 56 26C52 34 49 44 49 57Z" fill="#A7F3D0" fillOpacity="0.4" />
+      <path d="M58 22V58" stroke="#065F46" strokeOpacity="0.25" strokeWidth="0.9" />
+      <path d="M35 55.5H81" stroke={`url(#${gGold})`} strokeWidth="2.2" />
+
+      {/* Puncak Menara Kubah + Bulan Sabit Emas Berayun */}
+      <line x1="58" y1="22" x2="58" y2="14.5" stroke={`url(#${gGold})`} strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="58" cy="18.2" r="2.2" fill={`url(#${gGold})`} />
+      <g className="animate-crescent-sway" style={{ transformOrigin: '58px 10.5px' }}>
+        <path
+          d="M60.2 4.4A6.2 6.2 0 1 0 62.6 15.2A4.9 4.9 0 1 1 60.2 4.4Z"
+          fill={`url(#${gGold})`}
+          stroke="#92400E"
+          strokeWidth="0.4"
+        />
+      </g>
+
+      {/* Bangunan Utama Masjid */}
+      <rect x="24" y="58" width="68" height="19" rx="1.5" fill={`url(#${gWall})`} stroke="#0F766E" strokeWidth="0.8" />
+      <rect x="23" y="57.5" width="70" height="3" rx="1" fill="#0F766E" />
+      <rect x="23" y="60.5" width="70" height="1.4" fill={`url(#${gGold})`} />
+
+      {/* Pintu Lengkung Utama Bercahaya Hangat */}
+      <path d="M50 77V67.5Q58 60.5 66 67.5V77Z" fill="#0F766E" />
+      <path d="M52 77V68.5Q58 63 64 68.5V77Z" fill={`url(#${gGlow})`} className="animate-window-warm-glow" />
+
+      {/* Jendela Lengkung Samping */}
+      <path d="M32 73V67.5Q36 63.5 40 67.5V73Z" fill={`url(#${gGlow})`} stroke="#0F766E" strokeWidth="0.8" className="animate-window-warm-glow delay-120" />
+      <path d="M76 73V67.5Q80 63.5 84 67.5V73Z" fill={`url(#${gGlow})`} stroke="#0F766E" strokeWidth="0.8" className="animate-window-warm-glow delay-200" />
+
+      {/* Alas Hijau Zamrud */}
+      <rect x="8" y="76" width="100" height="4.5" rx="2.25" fill="#0F766E" />
+      <rect x="14" y="76" width="88" height="1.5" rx="0.75" fill={`url(#${gGold})`} fillOpacity="0.8" />
+    </svg>
+  );
+}
+
+/**
+ * 2. Beduk Masjid Indonesia (Animated Indonesian Mosque Drum)
+ * Silinder bedug kayu jati dengan kulit bedug gading, rangka kaki silang,
+ * pemukul kayu yang mengayun memukul bedug, dan gelombang suara berdenyut.
+ * 100% inline SVG + CSS GPU transform/opacity.
+ */
+export function BedugMasjidAnimated({
+  className,
+  width = 64,
+}: {
+  className?: string;
+  width?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gWood = `bd-wood-${uid}`;
+  const gStand = `bd-stand-${uid}`;
+  const gSkin = `bd-skin-${uid}`;
+  const gGold = `bd-gold-${uid}`;
+  const height = Math.round((width * 68) / 88);
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 88 68"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none overflow-visible', className)}
+    >
+      <defs>
+        <linearGradient id={gWood} x1="28" y1="16" x2="72" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#D97706" />
+          <stop offset="42%" stopColor="#B45309" />
+          <stop offset="100%" stopColor="#7C2D12" />
+        </linearGradient>
+        <linearGradient id={gStand} x1="0" y1="36" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#78350F" />
+          <stop offset="100%" stopColor="#451A03" />
+        </linearGradient>
+        <radialGradient id={gSkin} cx="45%" cy="45%" r="55%">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="68%" stopColor="#FDE68A" />
+          <stop offset="100%" stopColor="#D97706" />
+        </radialGradient>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="100%" stopColor="#D97706" />
         </linearGradient>
       </defs>
 
-      {/* Cincin luar Zamrud-Toska berputar searah jarum jam */}
-      <g className="animate-medallion-cw" style={{ transformOrigin: '60px 60px' }}>
-        <circle
-          cx="60"
-          cy="60"
-          r="53"
-          stroke={`url(#${gradEmerald})`}
-          strokeWidth="1.5"
-          strokeDasharray="6 5"
-          strokeOpacity="0.65"
-        />
-        <rect
-          x="23"
-          y="23"
-          width="74"
-          height="74"
-          rx="6"
-          stroke={`url(#${gradEmerald})`}
-          strokeWidth="2"
-          fill={`url(#${gradEmerald})`}
-          fillOpacity="0.12"
-        />
-        <rect
-          x="23"
-          y="23"
-          width="74"
-          height="74"
-          rx="6"
-          transform="rotate(45 60 60)"
-          stroke={`url(#${gradGold})`}
-          strokeWidth="1.8"
-          fill={`url(#${gradGold})`}
-          fillOpacity="0.12"
-        />
-        {/* 8 titik emas di ujung bintang */}
-        <circle cx="60" cy="7" r="2.8" fill="#F59E0B" />
-        <circle cx="60" cy="113" r="2.8" fill="#F59E0B" />
-        <circle cx="7" cy="60" r="2.8" fill="#10B981" />
-        <circle cx="113" cy="60" r="2.8" fill="#10B981" />
+      {/* Bayangan lantai */}
+      <ellipse cx="48" cy="63.5" rx="30" ry="3" fill="#000000" fillOpacity="0.22" />
+
+      {/* Gelombang suara keluar saat beduk dipukul */}
+      <g className="animate-sound-ripple" style={{ transformOrigin: '24px 31px' }}>
+        <path d="M16 19C9.5 24.5 9.5 37.5 16 43" stroke="#6CC51D" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M11 13C2 22 2 40 11 49" stroke="#FDE047" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
       </g>
 
-      {/* Bintang dalam Emas berputar berlawanan arah */}
-      <g className="animate-medallion-ccw" style={{ transformOrigin: '60px 60px' }}>
-        <circle cx="60" cy="60" r="27" stroke={`url(#${gradGold})`} strokeWidth="1.6" strokeDasharray="3 3" />
+      {/* Kaki rangka kayu silang belakang */}
+      <path d="M35 42L27 62M31 44L41 62M61 42L53 62M57 44L68 62" stroke={`url(#${gStand})`} strokeWidth="4.2" strokeLinecap="round" />
+      {/* Balok penghubung bawah */}
+      <line x1="29" y1="56" x2="66" y2="56" stroke="#92400E" strokeWidth="2.8" strokeLinecap="round" />
+
+      {/* Badan Bedug (berdenyut lembut saat dipukul) */}
+      <g className="animate-bedug-drum-pulse" style={{ transformOrigin: '48px 31px' }}>
+        {/* Tabung bedug */}
         <path
-          d="M60 36L66 54L84 60L66 66L60 84L54 66L36 60L54 54Z"
-          fill={`url(#${gradGold})`}
-          fillOpacity="0.72"
-          stroke="#FFFFFF"
-          strokeWidth="0.8"
+          d="M27 15.5C36 12.5 58 13.5 68 17C76 20 76 41 68 44C58 47.5 36 48.5 27 45.5Z"
+          fill={`url(#${gWood})`}
+          stroke="#451A03"
+          strokeWidth="1.2"
         />
-        <circle cx="60" cy="60" r="7" fill="#0F766E" stroke={`url(#${gradGold})`} strokeWidth="2" />
-        <circle cx="60" cy="60" r="2.6" fill="#FEF08A" />
+        {/* Kilau kayu atas */}
+        <path
+          d="M31 20C42 18 57 18.5 67 21.5"
+          stroke="#FEF08A"
+          strokeOpacity="0.45"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        {/* Sabuk pengikat emas / kuningan */}
+        <path d="M39 14.3C42.5 25 42.5 36 39 46.8" stroke={`url(#${gGold})`} strokeWidth="2.4" fill="none" />
+        <path d="M58 14.8C61.5 25.5 61.5 36 58 46.2" stroke={`url(#${gGold})`} strokeWidth="2.4" fill="none" />
+        {/* Garis aksen zamrud tengah */}
+        <path d="M48.5 14C51.5 25 51.5 36 48.5 47" stroke="#10B981" strokeWidth="1.4" strokeOpacity="0.7" fill="none" />
+
+        {/* Kulit bedug (sisi depan) */}
+        <ellipse cx="29" cy="30.5" rx="10" ry="15.5" fill={`url(#${gSkin})`} stroke="#92400E" strokeWidth="1.6" />
+        <ellipse cx="29" cy="30.5" rx="7.2" ry="11.5" stroke="#B45309" strokeWidth="0.8" strokeDasharray="2 2" fill="none" />
+        {/* Paku kuningan melingkar */}
+        <circle cx="29" cy="17.2" r="1.2" fill="#78350F" />
+        <circle cx="29" cy="43.8" r="1.2" fill="#78350F" />
+        <circle cx="21.4" cy="24" r="1.2" fill="#78350F" />
+        <circle cx="21.4" cy="37" r="1.2" fill="#78350F" />
+        <circle cx="36.6" cy="24" r="1.2" fill="#78350F" />
+        <circle cx="36.6" cy="37" r="1.2" fill="#78350F" />
+      </g>
+
+      {/* Pemukul Bedug (berayun memukul kulit bedug!) */}
+      <g className="animate-bedug-mallet-hit" style={{ transformOrigin: '9px 48px' }}>
+        <line x1="9" y1="48" x2="25" y2="30" stroke="#78350F" strokeWidth="3.2" strokeLinecap="round" />
+        <line x1="9" y1="48" x2="25" y2="30" stroke="#F59E0B" strokeWidth="1.1" strokeLinecap="round" strokeOpacity="0.5" />
+        <circle cx="26.2" cy="28.8" r="4.8" fill="#FEF3C7" stroke="#B45309" strokeWidth="1.3" />
+        <circle cx="25" cy="27.5" r="1.4" fill="#FFFFFF" opacity="0.85" />
+      </g>
+
+      {/* Percikan bintang kecil */}
+      <g className="animate-star-twinkle-bright delay-120" style={{ transformOrigin: '78px 15px' }}>
+        <path d="M78 10L79.2 13.8L83 15L79.2 16.2L78 20L76.8 16.2L73 15L76.8 13.8Z" fill="#FDE047" />
       </g>
     </svg>
   );
 }
 
 /**
- * 2. Hanging Fanous Lanterns + Golden Crescent + Twinkling Stars
- * Terinspirasi dari desain UI aplikasi Islami modern (Nusuk / Ramadan Lantern UI).
- * Mengayun halus layaknya pendulum asli + cahaya lentera berdenyut lembut (GPU transform/opacity).
+ * 3. Al-Qur'an Terbuka di Atas Rehal Kayu (Open Quran on Wooden Rehal Stand)
+ * Mushaf terbuka berpinggir emas di atas rehal silang dengan sinar cahaya berdenyut
+ * dan bintang kecil berkelip — khusus untuk kartu Ayat Al-Qur'an Hari Ini.
+ */
+export function QuranRehalAnimated({
+  className,
+  width = 104,
+}: {
+  className?: string;
+  width?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gWood = `rq-wood-${uid}`;
+  const gGold = `rq-gold-${uid}`;
+  const gCover = `rq-cover-${uid}`;
+  const gPage = `rq-page-${uid}`;
+  const gRay = `rq-ray-${uid}`;
+  const height = Math.round((width * 80) / 110);
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 110 80"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none', className)}
+    >
+      <defs>
+        <linearGradient id={gWood} x1="0" y1="42" x2="110" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#D97706" />
+          <stop offset="50%" stopColor="#92400E" />
+          <stop offset="100%" stopColor="#451A03" />
+        </linearGradient>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="50%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <linearGradient id={gCover} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#064E3B" />
+        </linearGradient>
+        <linearGradient id={gPage} x1="0" y1="20" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="100%" stopColor="#FDE68A" />
+        </linearGradient>
+        <radialGradient id={gRay} cx="50%" cy="62%" r="52%">
+          <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.6" />
+          <stop offset="55%" stopColor="#34D399" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#34D399" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Pancaran cahaya keemasan di atas mushaf */}
+      <ellipse cx="55" cy="36" rx="44" ry="30" fill={`url(#${gRay})`} className="animate-lantern-glow" style={{ transformOrigin: '55px 36px' }} />
+
+      {/* Bintang cahaya di atas ayat */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '55px 11px' }}>
+        <path d="M55 4L57 9L62 11L57 13L55 18L53 13L48 11L53 9Z" fill="#FEF08A" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-160" style={{ transformOrigin: '30px 18px' }}>
+        <path d="M30 14L31.2 16.8L34 18L31.2 19.2L30 22L28.8 19.2L26 18L28.8 16.8Z" fill="#6EE7B7" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-240" style={{ transformOrigin: '80px 17px' }}>
+        <path d="M80 13L81.2 15.8L84 17L81.2 18.2L80 21L78.8 18.2L76 17L78.8 15.8Z" fill="#FDE047" />
+      </g>
+
+      {/* Mushaf & Rehal mengapung lembut */}
+      <g className="animate-rehal-float" style={{ transformOrigin: '55px 48px' }}>
+        {/* Kaki Rehal Kayu Silang */}
+        <path d="M22 44L84 74L75 76L16 47Z" fill={`url(#${gWood})`} stroke="#451A03" strokeWidth="0.6" />
+        <path d="M88 44L26 74L35 76L94 47Z" fill={`url(#${gWood})`} stroke="#451A03" strokeWidth="0.6" />
+        <circle cx="55" cy="59" r="3" fill={`url(#${gGold})`} stroke="#451A03" strokeWidth="0.5" />
+
+        {/* Sampul Hijau Zamrud di bawah halaman */}
+        <path d="M12 40L55 53L98 40L95 45L55 58L15 45Z" fill={`url(#${gCover})`} stroke={`url(#${gGold})`} strokeWidth="0.9" />
+
+        {/* Halaman Kiri */}
+        <path
+          d="M55 49C43 44 29 41 16 41V24C29 24 43 27 55 32Z"
+          fill={`url(#${gPage})`}
+          stroke={`url(#${gGold})`}
+          strokeWidth="1.2"
+        />
+        {/* Halaman Kanan */}
+        <path
+          d="M55 49C67 44 81 41 94 41V24C81 24 67 27 55 32Z"
+          fill={`url(#${gPage})`}
+          stroke={`url(#${gGold})`}
+          strokeWidth="1.2"
+        />
+
+        {/* Garis teks kaligrafi lembut pada kedua halaman */}
+        <path d="M22 29C31 29.5 40 31.5 48 35" stroke="#065F46" strokeOpacity="0.55" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M22 33.5C31 34 40 36 48 39.5" stroke="#065F46" strokeOpacity="0.45" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M22 38C30 38.4 39 40 46 43" stroke="#B45309" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+
+        <path d="M88 29C79 29.5 70 31.5 62 35" stroke="#065F46" strokeOpacity="0.55" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M88 33.5C79 34 70 36 62 39.5" stroke="#065F46" strokeOpacity="0.45" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M88 38C80 38.4 71 40 64 43" stroke="#B45309" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+
+        {/* Punggung tengah emas & pita pembatas */}
+        <line x1="55" y1="32" x2="55" y2="50" stroke={`url(#${gGold})`} strokeWidth="2.2" />
+        <path d="M55 49L51 64L55 61.5L59 64Z" fill="#DC2626" stroke={`url(#${gGold})`} strokeWidth="0.6" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 4. Untaian Tasbih Mutiara Zamrud & Emas (Animated Prayer Beads)
+ * Berayun lembut layaknya tasbih asli dengan rumbai emas & kilau dzikir —
+ * khusus untuk kartu Hadits Hari Ini.
+ */
+export function TasbihAnimated({
+  className,
+  width = 86,
+}: {
+  className?: string;
+  width?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gBead = `ts-bead-${uid}`;
+  const gGold = `ts-gold-${uid}`;
+  const height = Math.round((width * 82) / 92);
+
+  // 16 butir tasbih mengelilingi loop oval secara matematis rapi
+  const beads = Array.from({ length: 16 }, (_, i) => {
+    const angle = (i / 16) * Math.PI * 2 - Math.PI / 2;
+    const cx = 46 + Math.cos(angle) * 23;
+    const cy = 31 + Math.sin(angle) * 19;
+    const isDivider = i === 0 || i === 5 || i === 11;
+    return { cx, cy, isDivider, i };
+  });
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 92 82"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none', className)}
+    >
+      <defs>
+        <radialGradient id={gBead} cx="35%" cy="32%" r="65%">
+          <stop offset="0%" stopColor="#6EE7B7" />
+          <stop offset="55%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#065F46" />
+        </radialGradient>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="50%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+      </defs>
+
+      {/* Bintang kecil di sisi tasbih */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '16px 22px' }}>
+        <path d="M16 17L17.2 20.8L21 22L17.2 23.2L16 27L14.8 23.2L11 22L14.8 20.8Z" fill="#FDE047" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-200" style={{ transformOrigin: '76px 18px' }}>
+        <path d="M76 14L77 17L80 18L77 19L76 22L75 19L72 18L75 17Z" fill="#6EE7B7" />
+      </g>
+
+      {/* Tasbih berayun lembut */}
+      <g className="animate-tasbih-sway" style={{ transformOrigin: '46px 8px' }}>
+        {/* Tali benang emas tipis */}
+        <ellipse cx="46" cy="31" rx="23" ry="19" stroke="#F59E0B" strokeWidth="1.2" strokeOpacity="0.65" />
+
+        {/* Butir-butir tasbih */}
+        {beads.map((b) => (
+          <g key={b.i}>
+            <circle
+              cx={b.cx}
+              cy={b.cy}
+              r={b.isDivider ? 4.4 : 3.8}
+              fill={b.isDivider ? `url(#${gGold})` : `url(#${gBead})`}
+              stroke="#064E3B"
+              strokeOpacity="0.35"
+              strokeWidth="0.6"
+            />
+            <circle cx={b.cx - 1.1} cy={b.cy - 1.1} r="1.1" fill="#FFFFFF" opacity="0.65" />
+          </g>
+        ))}
+
+        {/* Kilau dzikir berdenyut di butir utama */}
+        <circle
+          cx={beads[3].cx}
+          cy={beads[3].cy}
+          r="7.5"
+          fill="#FEF08A"
+          fillOpacity="0.4"
+          className="animate-tasbih-bead-glow"
+          style={{ transformOrigin: `${beads[3].cx}px ${beads[3].cy}px` }}
+        />
+
+        {/* Kepala Imam Tasbih Emas */}
+        <path d="M42.5 50H49.5L48 61H44Z" fill={`url(#${gGold})`} stroke="#92400E" strokeWidth="0.6" />
+        <circle cx="46" cy="50" r="3" fill="#10B981" stroke={`url(#${gGold})`} strokeWidth="1" />
+        <rect x="42.5" y="61" width="7" height="2.6" rx="1.2" fill={`url(#${gGold})`} />
+
+        {/* Rumbai sutra emas-zamrud */}
+        <path d="M44 63.6L38 77" stroke="#F59E0B" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M45.2 63.6L42.5 78.5" stroke="#10B981" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M46.8 63.6L47.5 79" stroke="#FDE047" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M48 63.6L52 77.5" stroke="#10B981" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M48.5 63.6L54.5 76" stroke="#F59E0B" strokeWidth="1.4" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 5. Mushaf Tertutup & Pita Pembatas Melambai (Last Read Card Avatar)
+ */
+export function BookBookmarkAnimated({
+  className,
+  size = 34,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gCover = `bb-cov-${uid}`;
+  const gGold = `bb-gold-${uid}`;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 44 44"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none overflow-visible', className)}
+    >
+      <defs>
+        <linearGradient id={gCover} x1="8" y1="6" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#16A34A" />
+          <stop offset="100%" stopColor="#064E3B" />
+        </linearGradient>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+      </defs>
+
+      {/* Pita pembatas sutra melambai */}
+      <g className="animate-ribbon-wave" style={{ transformOrigin: '25px 31px' }}>
+        <path d="M23 30V41L25.5 38.5L28 41V30Z" fill="#EF4444" stroke={`url(#${gGold})`} strokeWidth="0.6" />
+      </g>
+
+      {/* Halaman gading & sampul */}
+      <rect x="10" y="7" width="25" height="28" rx="3" fill="#FEF3C7" stroke={`url(#${gGold})`} strokeWidth="1" />
+      <rect x="8.5" y="6" width="23" height="28" rx="2.8" fill={`url(#${gCover})`} stroke={`url(#${gGold})`} strokeWidth="1" />
+      <line x1="12" y1="6" x2="12" y2="34" stroke={`url(#${gGold})`} strokeWidth="0.9" />
+      <rect x="14.5" y="10" width="14" height="20" rx="1.5" stroke={`url(#${gGold})`} strokeWidth="0.7" strokeDasharray="2 1" fill="none" />
+      <circle cx="21.5" cy="20" r="4.2" fill="#064E3B" stroke={`url(#${gGold})`} strokeWidth="0.9" />
+      <path d="M21.5 16.5L22.5 19L25 20L22.5 21L21.5 23.5L20.5 21L18 20L20.5 19Z" fill={`url(#${gGold})`} />
+
+      {/* Bintang kecil berkelip */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '34px 8px' }}>
+        <path d="M34 4L35 7L38 8L35 9L34 12L33 9L30 8L33 7Z" fill="#FDE047" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 6. Hanging Fanous Lanterns + Golden Crescent + Twinkling Stars
+ * Dipakai di kartu hero Jadwal Sholat (atas kanan).
  */
 export function HangingLanternScene({
   className,
@@ -172,37 +606,30 @@ export function HangingLanternScene({
         />
       </g>
 
-      {/* Lentera Fanous 1 (Kecil — Emas & Toska) */}
+      {/* Lentera Fanous 1 */}
       <g className="animate-lantern-swing" style={{ transformOrigin: '98px 0px' }}>
         <line x1="98" y1="0" x2="98" y2="28" stroke="#0D3B13" strokeWidth="1.5" strokeOpacity="0.65" />
         <circle cx="98" cy="52" r="21" fill={`url(#${gGlow})`} className="animate-lantern-glow" style={{ transformOrigin: '98px 52px' }} />
-        {/* Tutup atas */}
         <path d="M94 28H102L105 36H91L94 28Z" fill={`url(#${gTeal})`} stroke="#0D3B13" strokeWidth="0.5" />
         <circle cx="98" cy="27" r="2.2" fill={`url(#${gGold})`} />
-        {/* Kaca berpendar hangat */}
         <path d="M90 36H106L103 60H93L90 36Z" fill="#FEF08A" stroke={`url(#${gGold})`} strokeWidth="1.6" />
         <line x1="95.5" y1="36" x2="96.5" y2="60" stroke="#B45309" strokeWidth="0.9" />
         <line x1="100.5" y1="36" x2="99.5" y2="60" stroke="#B45309" strokeWidth="0.9" />
-        {/* Dasar & rumbai emas */}
         <path d="M92 60H104L101 66H95L92 60Z" fill={`url(#${gGold})`} />
         <line x1="98" y1="66" x2="98" y2="73" stroke="#B45309" strokeWidth="1.2" strokeLinecap="round" />
         <circle cx="98" cy="74" r="2" fill="#FDE047" />
       </g>
 
-      {/* Lentera Fanous 2 (Utama — Besar, Emas & Zamrud) */}
+      {/* Lentera Fanous 2 */}
       <g className="animate-lantern-swing-alt" style={{ transformOrigin: '134px 0px' }}>
         <line x1="134" y1="0" x2="134" y2="38" stroke="#0D3B13" strokeWidth="1.6" strokeOpacity="0.7" />
         <circle cx="134" cy="68" r="28" fill={`url(#${gGlow})`} className="animate-lantern-glow delay-160" style={{ transformOrigin: '134px 68px' }} />
-        {/* Kubah atas lentera */}
         <path d="M126 42Q134 31 142 42Z" fill="#0F766E" stroke={`url(#${gGold})`} strokeWidth="1.1" />
         <circle cx="134" cy="35" r="2.8" fill={`url(#${gGold})`} />
         <rect x="123" y="42" width="22" height="4" rx="2" fill={`url(#${gGold})`} />
-        {/* Kaca bercahaya */}
         <path d="M124 46H144L140 78H128L124 46Z" fill="#FEF9C3" stroke={`url(#${gGold})`} strokeWidth="2" />
-        {/* Kisi-kisi lengkung Islami */}
         <path d="M129 78V55Q134 49 139 55V78" fill="#FDE047" fillOpacity="0.65" stroke="#B45309" strokeWidth="1" />
         <circle cx="134" cy="63" r="4" fill="#FFFFFF" opacity="0.9" />
-        {/* Dasar & rumbai */}
         <path d="M126 78H142L139 86H129L126 78Z" fill="#0F766E" stroke={`url(#${gGold})`} strokeWidth="1" />
         <line x1="134" y1="86" x2="134" y2="95" stroke="#B45309" strokeWidth="1.4" strokeLinecap="round" />
         <circle cx="134" cy="96.5" r="2.6" fill={`url(#${gGold})`} />
@@ -212,8 +639,7 @@ export function HangingLanternScene({
 }
 
 /**
- * 3. Siluet Kubah & Menara Masjid Berlapis (Emerald, Teal & Gold)
- * Diletakkan lembut di tepi bawah kartu hero untuk nuansa Islami modern.
+ * 7. Siluet Kubah & Menara Masjid Berwarna (Tepi bawah kartu hero)
  */
 export function MosqueSkylineAccent({
   className,
@@ -236,27 +662,24 @@ export function MosqueSkylineAccent({
     >
       <defs>
         <linearGradient id={gDome} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0F766E" stopOpacity="0.24" />
-          <stop offset="100%" stopColor="#064E3B" stopOpacity="0.08" />
+          <stop offset="0%" stopColor="#0F766E" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#064E3B" stopOpacity="0.12" />
         </linearGradient>
         <linearGradient id={gDomeLight} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.32" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.04" />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.38" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.06" />
         </linearGradient>
       </defs>
 
-      {/* Lapisan belakang lembut */}
       <path
         d="M0 78V62H32V52Q46 34 60 52V62H96V48H102V26L106 16L110 26V48H126V44Q154 10 182 44V48H198V22L202 10L206 22V48H218V60H240V78H0Z"
         fill={`url(#${gDome})`}
       />
-      {/* Bulan sabit kecil di puncak kubah utama */}
       <path
         d="M154.5 9.5A3.2 3.2 0 1 0 157.8 14A2.5 2.5 0 1 1 154.5 9.5Z"
         fill="#FDE047"
-        fillOpacity="0.85"
+        fillOpacity="0.95"
       />
-      {/* Lapisan depan putih transparan */}
       <path
         d="M40 78V66H68V56Q84 40 100 56V66H132V58Q154 34 176 58V66H212V58Q224 44 236 58V66H240V78H40Z"
         fill={`url(#${gDomeLight})`}
@@ -266,8 +689,118 @@ export function MosqueSkylineAccent({
 }
 
 /**
- * 4. Partikel Cahaya Halus Melayang (Floating Bokeh Motes)
- * Menggunakan transform translateY + opacity saja — ringan & tampak hidup!
+ * 8. Lengkungan Mihrab & Pelita Gantung (Ornamen Latar Belakang Beranda — Atas Kanan)
+ */
+export function MihrabArchSilhouette({
+  className,
+  size = 180,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gArch = `mh-arch-${uid}`;
+  const gGold = `mh-gold-${uid}`;
+  const h = Math.round((size * 200) / 160);
+
+  return (
+    <svg
+      width={size}
+      height={h}
+      viewBox="0 0 160 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none', className)}
+    >
+      <defs>
+        <linearGradient id={gArch} x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10B981" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#0F766E" stopOpacity="0.04" />
+        </linearGradient>
+        <linearGradient id={gGold} x1="0" y1="0" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FDE047" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M16 196V86C16 48 48 24 80 10C112 24 144 48 144 86V196"
+        fill={`url(#${gArch})`}
+        stroke={`url(#${gGold})`}
+        strokeWidth="1.6"
+      />
+      <path
+        d="M28 196V90C28 58 54 38 80 26C106 38 132 58 132 90V196"
+        stroke="#10B981"
+        strokeOpacity="0.35"
+        strokeWidth="1.2"
+        strokeDasharray="5 4"
+      />
+      {/* Pelita gantung lembut di tengah mihrab */}
+      <g className="animate-lantern-swing" style={{ transformOrigin: '80px 26px' }}>
+        <line x1="80" y1="26" x2="80" y2="60" stroke="#F59E0B" strokeOpacity="0.6" strokeWidth="1.3" />
+        <path d="M74 60H86L83 78H77L74 60Z" fill="#FDE047" fillOpacity="0.45" stroke="#F59E0B" strokeOpacity="0.7" strokeWidth="1" />
+        <circle cx="80" cy="69" r="14" fill="#FEF08A" fillOpacity="0.18" className="animate-lantern-glow" style={{ transformOrigin: '80px 69px' }} />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 9. Bulan Sabit & Hamparan Bintang Melayang (Ornamen Latar Belakang Beranda — Tengah Kiri)
+ */
+export function FloatingCrescentStars({
+  className,
+  size = 156,
+}: {
+  className?: string;
+  size?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gMoon = `fc-moon-${uid}`;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 156 156"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none', className)}
+    >
+      <defs>
+        <linearGradient id={gMoon} x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.22" />
+        </linearGradient>
+      </defs>
+
+      <g className="animate-crescent-sway" style={{ transformOrigin: '68px 76px' }}>
+        <path
+          d="M78 30A44 44 0 1 0 108 106A35 35 0 1 1 78 30Z"
+          fill={`url(#${gMoon})`}
+          stroke="#F59E0B"
+          strokeOpacity="0.35"
+          strokeWidth="1.2"
+        />
+      </g>
+
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '108px 46px' }}>
+        <path d="M108 36L111 43L118 46L111 49L108 56L105 49L98 46L105 43Z" fill="#34D399" fillOpacity="0.65" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-160" style={{ transformOrigin: '126px 82px' }}>
+        <path d="M126 75L128 80L133 82L128 84L126 89L124 84L119 82L124 80Z" fill="#FDE047" fillOpacity="0.7" />
+      </g>
+      <circle cx="94" cy="70" r="2.6" fill="#6EE7B7" fillOpacity="0.6" className="animate-star-twinkle" />
+      <circle cx="116" cy="112" r="2.2" fill="#FDE68A" fillOpacity="0.65" className="animate-star-twinkle delay-200" />
+    </svg>
+  );
+}
+
+/**
+ * 10. Partikel Cahaya Halus Melayang (Floating Bokeh Motes)
  */
 export function FloatingLightMotes({ className }: { className?: string }) {
   const motes = [
@@ -299,7 +832,7 @@ export function FloatingLightMotes({ className }: { className?: string }) {
 }
 
 /**
- * 5. Aksen Bulan Sabit & Bintang Berwarna (Emas, Amber & Cyan)
+ * 11. Aksen Bulan Sabit & Bintang Mini (Badge Tema)
  */
 export function CrescentStarsMark({
   className,

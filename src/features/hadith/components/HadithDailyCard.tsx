@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Sparkles, ArrowRight, Bookmark, Copy, Share2, Check, User, ChevronDown, ChevronUp } from 'lucide-react';
+import { TasbihAnimated } from '@/features/home/components/HomeIslamicOrnaments';
 import type { HadithItem } from '../types';
 import { db } from '@/lib/db';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -81,27 +82,33 @@ export function HadithDailyCard({
   return (
     <Card className="p-5 sm:p-6 space-y-4 bg-surface border-border shadow-card">
       {/* Header Hadits Harian */}
-      <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border pb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-pastel-yellow flex items-center justify-center text-warning">
-            <Sparkles className="w-4 h-4 fill-warning animate-star-twinkle" />
+      <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-pastel-yellow flex items-center justify-center text-warning shrink-0">
+              <Sparkles className="w-4 h-4 fill-warning animate-star-twinkle" />
+            </div>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-warning">
+              Hadits Hari Ini
+            </span>
           </div>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-warning">
-            Hadits Hari Ini
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {themeLabel && (
-            <Chip variant="secondary" className="text-[10px] py-0.5 px-2 font-bold">
-              {themeLabel}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {themeLabel && (
+              <Chip variant="secondary" className="text-[10px] py-0.5 px-2 font-bold">
+                {themeLabel}
+              </Chip>
+            )}
+            <Chip variant="pastel-green" className="text-[10px] py-0.5 px-2 font-bold">
+              {hadith.grade}
             </Chip>
-          )}
-          <Chip variant="pastel-green" className="text-[10px] py-0.5 px-2 font-bold">
-            {hadith.grade}
-          </Chip>
-          <Chip variant="outline" className="text-[10px] py-0.5 px-2 font-bold">
-            {hadith.sourceRef}
-          </Chip>
+            <Chip variant="outline" className="text-[10px] py-0.5 px-2 font-bold">
+              {hadith.sourceRef}
+            </Chip>
+          </div>
+        </div>
+        {/* Untaian Tasbih Mutiara Zamrud & Emas (Berwarna & Beranimasi) */}
+        <div className="shrink-0 flex items-center justify-center -my-1.5">
+          <TasbihAnimated width={68} className="w-[56px] sm:w-[68px] h-auto" />
         </div>
       </div>
 
