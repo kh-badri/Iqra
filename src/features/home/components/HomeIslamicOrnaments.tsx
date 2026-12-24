@@ -885,3 +885,104 @@ export function CrescentStarsMark({
     </svg>
   );
 }
+
+/**
+ * 12. Mimbar Masjid & Gelombang Dakwah (Animated Pulpit & Sound Waves)
+ * Dipakai pada header Kajian Video di halaman Belajar / Kajian.
+ * 100% inline SVG + CSS GPU transform/opacity (tanpa library tambahan).
+ */
+export function MimbarDakwahAnimated({
+  className,
+  width = 104,
+}: {
+  className?: string;
+  width?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gWood = `mm-wood-${uid}`;
+  const gDome = `mm-dome-${uid}`;
+  const gGold = `mm-gold-${uid}`;
+  const gGlow = `mm-glow-${uid}`;
+  const height = Math.round((width * 82) / 110);
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 110 82"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none overflow-visible', className)}
+    >
+      <defs>
+        <linearGradient id={gWood} x1="0" y1="30" x2="110" y2="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#D97706" />
+          <stop offset="50%" stopColor="#92400E" />
+          <stop offset="100%" stopColor="#451A03" />
+        </linearGradient>
+        <linearGradient id={gDome} x1="36" y1="12" x2="74" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" />
+          <stop offset="55%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#047857" />
+        </linearGradient>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="50%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <radialGradient id={gGlow} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.45" />
+          <stop offset="65%" stopColor="#10B981" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Halo cahaya lembut */}
+      <circle cx="55" cy="40" r="34" fill={`url(#${gGlow})`} className="animate-lantern-glow" style={{ transformOrigin: '55px 40px' }} />
+
+      {/* Gelombang suara dakwah kanan & kiri */}
+      <g className="animate-sound-ripple" style={{ transformOrigin: '55px 43px' }}>
+        <path d="M24 31C16.5 38 16.5 49 24 56" stroke="#34D399" strokeWidth="2.3" strokeLinecap="round" />
+        <path d="M86 31C93.5 38 93.5 49 86 56" stroke="#34D399" strokeWidth="2.3" strokeLinecap="round" />
+        <path d="M16 24C6.5 35 6.5 52 16 63" stroke="#FDE047" strokeWidth="1.9" strokeLinecap="round" opacity="0.85" />
+        <path d="M94 24C103.5 35 103.5 52 94 63" stroke="#FDE047" strokeWidth="1.9" strokeLinecap="round" opacity="0.85" />
+      </g>
+
+      {/* Bintang-bintang berkelip */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '24px 16px' }}>
+        <path d="M24 11L25.4 14.6L29 16L25.4 17.4L24 21L22.6 17.4L19 16L22.6 14.6Z" fill="#FDE047" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-160" style={{ transformOrigin: '86px 15px' }}>
+        <path d="M86 10L87.3 13.7L91 15L87.3 16.3L86 20L84.7 16.3L81 15L84.7 13.7Z" fill="#6EE7B7" />
+      </g>
+
+      {/* Kubah atas mimbar & bulan sabit */}
+      <g className="animate-rehal-float" style={{ transformOrigin: '55px 46px' }}>
+        <path d="M39 34C39 22 47 16 55 12.5C63 16 71 22 71 34Z" fill={`url(#${gDome})`} stroke="#065F46" strokeWidth="0.9" />
+        <path d="M46 33C46 24 49.5 18.5 54 15.5C51 21 49.5 26 49.5 33Z" fill="#A7F3D0" fillOpacity="0.4" />
+        <line x1="55" y1="12.5" x2="55" y2="7" stroke={`url(#${gGold})`} strokeWidth="1.6" strokeLinecap="round" />
+        <g className="animate-crescent-sway" style={{ transformOrigin: '55px 5px' }}>
+          <path d="M56.8 1.4A4.2 4.2 0 1 0 58.6 8.8A3.3 3.3 0 1 1 56.8 1.4Z" fill={`url(#${gGold})`} />
+        </g>
+
+        {/* Pintu lengkung dalam & tiang mimbar */}
+        <rect x="37" y="34" width="36" height="4" rx="1.5" fill={`url(#${gGold})`} />
+        <rect x="39" y="38" width="32" height="32" fill="#064E3B" stroke={`url(#${gGold})`} strokeWidth="1" />
+        <path d="M43 70V46Q55 37 67 46V70Z" fill="#FEF9C3" fillOpacity="0.2" className="animate-window-warm-glow" />
+
+        {/* Mikrofon emas di tengah mimbar */}
+        <line x1="55" y1="53" x2="55" y2="45.5" stroke="#E5E7EB" strokeWidth="1.6" strokeLinecap="round" />
+        <rect x="52.2" y="39.5" width="5.6" height="7.5" rx="2.8" fill={`url(#${gGold})`} stroke="#78350F" strokeWidth="0.6" />
+        <circle cx="55" cy="42.2" r="1.1" fill="#FEF9C3" opacity="0.9" />
+
+        {/* Podium & anak tangga kayu mimbar */}
+        <path d="M33 53H77L74 71H36L33 53Z" fill={`url(#${gWood})`} stroke="#451A03" strokeWidth="1" />
+        <rect x="31" y="51.5" width="48" height="3.2" rx="1.4" fill={`url(#${gGold})`} />
+        <path d="M48 61H62V71H48Z" fill="#0F766E" stroke={`url(#${gGold})`} strokeWidth="0.9" />
+        <path d="M51 64.5H59M51 67.5H59" stroke="#FEF08A" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+        <rect x="27" y="71" width="56" height="4.5" rx="2" fill="#0F766E" />
+      </g>
+    </svg>
+  );
+}
