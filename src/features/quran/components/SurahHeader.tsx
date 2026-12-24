@@ -15,7 +15,10 @@ export interface SurahHeaderProps {
   onOpenSettings: () => void;
   isPlaying?: boolean;
   onTogglePlayAll?: () => void;
-  onNavigateSurah?: (targetSurahNumber: number) => void;
+  onNavigateSurah?: (
+    targetSurahNumber: number,
+    event: React.MouseEvent<HTMLAnchorElement>
+  ) => void;
 }
 
 export function SurahHeader({
@@ -209,7 +212,7 @@ export function SurahHeader({
         {surah.prevSurah ? (
           <Link
             href={`/quran/${surah.prevSurah.number}/`}
-            onClick={() => onNavigateSurah?.(surah.prevSurah!.number)}
+            onClick={(e) => onNavigateSurah?.(surah.prevSurah!.number, e)}
             className="flex items-center gap-1 text-primary-text hover:text-primary font-bold"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -222,7 +225,7 @@ export function SurahHeader({
         {surah.nextSurah ? (
           <Link
             href={`/quran/${surah.nextSurah.number}/`}
-            onClick={() => onNavigateSurah?.(surah.nextSurah!.number)}
+            onClick={(e) => onNavigateSurah?.(surah.nextSurah!.number, e)}
             className="flex items-center gap-1 text-primary-text hover:text-primary font-bold"
           >
             <span>{surah.nextSurah.name}</span>

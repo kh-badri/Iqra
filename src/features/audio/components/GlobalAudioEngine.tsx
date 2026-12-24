@@ -1,19 +1,15 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
 import { useAudioPlayer } from '../store/useAudioPlayer';
 import { QARI_LIST } from '../types';
 
 export function GlobalAudioEngine() {
-  const router = useRouter();
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
-  const prevSurahNumberRef = React.useRef<number | null>(null);
 
   const {
     track,
     isPlaying,
-    playbackRate,
     selectedQariId,
     nextAyah,
     prevAyah,
@@ -35,11 +31,54 @@ export function GlobalAudioEngine() {
     return QARI_LIST.find((q) => q.id === selectedQariId) || QARI_LIST[0];
   }, [selectedQariId]);
 
-  // Inisialisasi Audio Element
+  // Inisialisasi Audio Element & sinkronisasi langsung (tanpa menunggu render React)
+  // agar pemutaran lanjut otomatis tetap berada di dalam rantai event ended/click
   React.useEffect(() => {
     const audio = new Audio();
     audio.preload = 'auto';
     audioRef.current = audio;
+
+    const syncAudioElement = () => {
+      const state = useAudioPlayer.getState();
+      const activeTrack = state.track;
+
+      if (!activeTrack) {
+        if (!audio.paused) audio.pause();
+        if (audio.hasAttribute('src')) {
+          audio.removeAttribute('src');
+          audio.load();
+        }
+        return;
+      }
+
+      // Saat menunggu JSON surah berikutnya, jangan memutar ulang ayat yang sudah selesai
+      if (state.isLoadingNextSurah) {
+        return;
+      }
+
+      const activeAyah = activeTrack.ayahs.find(
+        (a) => a.numberInSurah === activeTrack.currentAyahNumber
+      );
+      if (!activeAyah || !activeAyah.audioUrl) return;
+
+      const srcChanged = audio.src !== activeAyah.audioUrl;
+      if (srcChanged) {
+        audio.src = activeAyah.audioUrl;
+      }
+      audio.playbackRate = state.playbackRate;
+
+      if (state.isPlaying) {
+        if (srcChanged || audio.paused) {
+          audio.play().catch((err) => {
+            if (err?.name === 'AbortError') return;
+            console.warn('Browser menahan autoplay audio:', err);
+            useAudioPlayer.getState().pause();
+          });
+        }
+      } else if (!audio.paused) {
+        audio.pause();
+      }
+    };
 
     const handleTimeUpdate = () => {
       setCurrentTime(audio.currentTime);
@@ -53,7 +92,10 @@ export function GlobalAudioEngine() {
       const state = useAudioPlayer.getState();
       if (state.repeatMode === 'ayah') {
         audio.currentTime = 0;
-        audio.play().catch(() => {});
+        audio.play().catch((err) => {
+          if (err?.name === 'AbortError') return;
+          useAudioPlayer.getState().pause();
+        });
       } else {
         state.nextAyah();
       }
@@ -68,7 +110,22 @@ export function GlobalAudioEngine() {
     audio.addEventListener('ended', handleEnded);
     audio.addEventListener('error', handleError as any);
 
+    const unsubscribe = useAudioPlayer.subscribe((state, prevState) => {
+      if (
+        state.track !== prevState.track ||
+        state.isPlaying !== prevState.isPlaying ||
+        state.isLoadingNextSurah !== prevState.isLoadingNextSurah ||
+        state.playbackRate !== prevState.playbackRate
+      ) {
+        syncAudioElement();
+      }
+    });
+
+    // Sinkronkan kondisi awal saat mount
+    syncAudioElement();
+
     return () => {
+      unsubscribe();
       audio.pause();
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
@@ -78,89 +135,27 @@ export function GlobalAudioEngine() {
     };
   }, [setCurrentTime, setDuration]);
 
-  // Prefetch surah berikutnya agar transisi berjalan mulus tanpa jeda
+  // Prefetch surah berikutnya agar transisi berjalan instan tanpa jeda
   React.useEffect(() => {
     if (track?.surahNumber) {
       prefetchNextSurah(track.surahNumber);
     }
   }, [track?.surahNumber, prefetchNextSurah]);
 
-  // Sinkronkan halaman saat audio otomatis lanjut ke surah berikutnya
-  // Hanya berpindah jika pengguna sedang membuka halaman surah sebelumnya
-  // dan transisi bukan berasal dari klik manual <Link>
+  // Auto-scroll hanya saat sedang memutar dan berada di halaman surah yang sama
+  // Tidak otomatis scroll ke ayat 1 saat baru berpindah surah (biar header surah terlihat)
   React.useEffect(() => {
-    const currentSurahNum = track?.surahNumber ?? null;
-    const prevSurahNum = prevSurahNumberRef.current;
-    prevSurahNumberRef.current = currentSurahNum;
+    if (!currentAyah || !track || !isPlaying || typeof window === 'undefined') return;
+    if (currentAyah.numberInSurah === 1) return;
 
-    if (
-      typeof window !== 'undefined' &&
-      prevSurahNum !== null &&
-      currentSurahNum !== null &&
-      prevSurahNum !== currentSurahNum
-    ) {
-      const state = useAudioPlayer.getState();
-      if (state.suppressAutoNavigateToken === state.transitionToken) {
-        return;
-      }
-      const match = window.location.pathname.match(/^\/quran\/(\d+)\/?$/);
-      if (match && Number(match[1]) === prevSurahNum) {
-        router.push(`/quran/${currentSurahNum}/`);
+    const match = window.location.pathname.match(/^\/quran\/(\d+)\/?$/);
+    if (match && Number(match[1]) === track.surahNumber) {
+      const el = document.getElementById(`ayah-${currentAyah.numberInSurah}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
-  }, [track?.surahNumber, router]);
-
-  // Load and play when currentAyah changes
-  React.useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !currentAyah || !track) return;
-
-    const currentSrc = audio.src;
-    if (currentSrc !== currentAyah.audioUrl) {
-      audio.src = currentAyah.audioUrl;
-      audio.playbackRate = playbackRate;
-      if (isPlaying) {
-        audio.play().catch((err) => {
-          if (err?.name === 'AbortError') return;
-          console.warn('Browser menahan autoplay audio:', err);
-          pause();
-        });
-      }
-    }
-
-    // Auto-scroll hanya saat sedang memutar dan berada di halaman surah yang sama
-    if (typeof window !== 'undefined' && isPlaying) {
-      const match = window.location.pathname.match(/^\/quran\/(\d+)\/?$/);
-      if (match && Number(match[1]) === track.surahNumber) {
-        const el = document.getElementById(`ayah-${currentAyah.numberInSurah}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
-    }
-  }, [track, currentAyah, isPlaying, playbackRate, pause]);
-
-  // Play / Pause sync
-  React.useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !currentAyah) return;
-
-    if (isPlaying && audio.paused) {
-      audio.play().catch((err) => {
-        if (err?.name === 'AbortError') return;
-        pause();
-      });
-    } else if (!isPlaying && !audio.paused) {
-      audio.pause();
-    }
-  }, [isPlaying, currentAyah, pause]);
-
-  // Playback Rate sync
-  React.useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.playbackRate = playbackRate;
-    }
-  }, [playbackRate]);
+  }, [track, currentAyah, isPlaying]);
 
   // Media Session API Integration (Lockscreen, Notification, Watch)
   React.useEffect(() => {

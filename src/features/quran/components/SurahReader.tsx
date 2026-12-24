@@ -11,10 +11,19 @@ import { QuranReaderSettings } from './QuranReaderSettings';
 import { db } from '@/lib/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Toast } from '@/components/ui/Toast';
-import { useAudioPlayer, buildTrackFromSurah } from '@/features/audio/store/useAudioPlayer';
+import {
+  useAudioPlayer,
+  buildTrackFromSurah,
+  fetchSurahDetailCached,
+  getCachedSurahDetail,
+} from '@/features/audio/store/useAudioPlayer';
 import { cn } from '@/lib/utils';
 
-export function SurahReader({ surah }: { surah: SurahDetail }) {
+export function SurahReader({ surah: initialSurah }: { surah: SurahDetail }) {
+  // Surah aktif yang ditampilkan (bisa berganti tanpa reload halaman agar audio tidak terputus)
+  const [surah, setSurah] = React.useState<SurahDetail>(initialSurah);
+  const surahNumberRef = React.useRef<number>(initialSurah.number);
+
   // Pengaturan tampilan
   const [fontSizeArabic, setFontSizeArabic] = React.useState(28);
   const [fontSizeTranslation, setFontSizeTranslation] = React.useState(14);
@@ -34,23 +43,108 @@ export function SurahReader({ surah }: { surah: SurahDetail }) {
     track: currentTrack,
     isPlaying,
     selectedQariId,
+    surahTransition,
     playSurah,
     togglePlay,
+    cacheSurah,
     switchToSurah,
-    consumePendingAutoPlay,
   } = useAudioPlayer();
+
+  const lastAppliedSeqRef = React.useRef<number>(
+    useAudioPlayer.getState().surahTransition?.seq ?? 0
+  );
 
   const isCurrentSurahPlaying =
     currentTrack?.surahNumber === surah.number && isPlaying;
 
-  // Simpan surah saat ini ke cache & lanjutkan auto-play bila berpindah manual saat tilawah aktif
-  React.useEffect(() => {
-    consumePendingAutoPlay(surah);
-  }, [surah, consumePendingAutoPlay]);
+  const prevInitialSurahNumberRef = React.useRef<number>(initialSurah.number);
 
-  const handleManualSurahNavigate = (targetSurahNumber: number) => {
+  // Sinkronkan hanya bila prop initialSurah benar-benar berpindah surah akibat navigasi route biasa
+  React.useEffect(() => {
+    cacheSurah(initialSurah);
+    if (prevInitialSurahNumberRef.current !== initialSurah.number) {
+      prevInitialSurahNumberRef.current = initialSurah.number;
+      setSurah(initialSurah);
+      surahNumberRef.current = initialSurah.number;
+    }
+  }, [initialSurah, cacheSurah]);
+
+  // Simpan referensi surah aktif saat ini
+  React.useEffect(() => {
+    surahNumberRef.current = surah.number;
+    cacheSurah(surah);
+  }, [surah, cacheSurah]);
+
+  // Terapkan perpindahan surah langsung di dalam SurahReader (tanpa fetch index.txt / hard reload)
+  // sehingga elemen <audio> tidak pernah terputus saat lanjut otomatis maupun manual sambil memutar
+  React.useEffect(() => {
+    if (!surahTransition || surahTransition.seq <= lastAppliedSeqRef.current) return;
+    lastAppliedSeqRef.current = surahTransition.seq;
+
+    if (surahTransition.fromSurah !== surahNumberRef.current) return;
+
+    const nextSurah = surahTransition.surah;
+    setSurah(nextSurah);
+    surahNumberRef.current = nextSurah.number;
+
+    if (typeof window !== 'undefined') {
+      const targetPath = `/quran/${nextSurah.number}/`;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, '', targetPath);
+      }
+      document.title = `Surah ${nextSurah.nameLatin} (${nextSurah.nameArabic}) - Al-Qur'an Iqra`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [surahTransition]);
+
+  // Tangani tombol Back/Forward browser setelah perpindahan via history.pushState
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+
+    const handlePopState = () => {
+      const match = window.location.pathname.match(/^\/quran\/(\d+)\/?$/);
+      if (!match) return;
+      const targetNum = Number(match[1]);
+      if (!targetNum || targetNum === surahNumberRef.current) return;
+
+      const applySurah = (loaded: SurahDetail) => {
+        if (cancelled) return;
+        setSurah(loaded);
+        surahNumberRef.current = loaded.number;
+        document.title = `Surah ${loaded.nameLatin} (${loaded.nameArabic}) - Al-Qur'an Iqra`;
+      };
+
+      const cached = getCachedSurahDetail(targetNum);
+      if (cached) {
+        applySurah(cached);
+      } else {
+        fetchSurahDetailCached(targetNum)
+          .then(applySurah)
+          .catch(() => {});
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  const handleManualSurahNavigate = (
+    targetSurahNumber: number,
+    event: React.MouseEvent<HTMLAnchorElement>
+  ) => {
+    // Abaikan modifier klik (buka tab baru dll.)
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+
     if (isCurrentSurahPlaying) {
-      switchToSurah(targetSurahNumber);
+      // Cegah navigasi route penuh agar elemen audio tetap hidup & lanjut putar seketika
+      event.preventDefault();
+      switchToSurah(surah.number, targetSurahNumber);
     }
   };
 
@@ -188,7 +282,7 @@ export function SurahReader({ surah }: { surah: SurahDetail }) {
           {surah.prevSurah ? (
             <Link
               href={`/quran/${surah.prevSurah.number}/`}
-              onClick={() => handleManualSurahNavigate(surah.prevSurah!.number)}
+              onClick={(e) => handleManualSurahNavigate(surah.prevSurah!.number, e)}
               className="order-2 sm:order-1 flex items-center gap-3 p-4 rounded-card bg-surface border border-border shadow-card hover:border-primary/40 hover:bg-surface-alt/50 active:scale-[0.98] transition-all min-h-[64px]"
             >
               <span className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-text-primary flex-shrink-0">
@@ -225,7 +319,7 @@ export function SurahReader({ surah }: { surah: SurahDetail }) {
           {surah.nextSurah ? (
             <Link
               href={`/quran/${surah.nextSurah.number}/`}
-              onClick={() => handleManualSurahNavigate(surah.nextSurah!.number)}
+              onClick={(e) => handleManualSurahNavigate(surah.nextSurah!.number, e)}
               className="order-1 sm:order-2 flex items-center justify-between gap-3 p-4 rounded-card bg-primary-gradient text-on-primary shadow-elevated hover:brightness-[1.03] active:scale-[0.98] transition-all min-h-[64px]"
             >
               <div className="min-w-0 text-left">
