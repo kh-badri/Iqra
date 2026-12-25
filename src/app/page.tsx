@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight, NotebookPen } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -10,6 +11,7 @@ import { HomeDailyInspiration } from '@/features/home/components/HomeDailyInspir
 import {
   MihrabArchSilhouette,
   FloatingCrescentStars,
+  RoadToRamadhanIcon,
 } from '@/features/home/components/HomeIslamicOrnaments';
 import {
   QuranIcon,
@@ -24,7 +26,20 @@ import {
   KajianIcon,
 } from '@/components/icons/IslamicIcons';
 
-const quickShortcuts = [
+const quickShortcuts: Array<{
+  title: string;
+  href: string;
+  icon: React.ComponentType<{ size?: number | string; className?: string }>;
+  bg: string;
+  badge?: string;
+}> = [
+  {
+    title: 'Road To Ramadhan',
+    href: '/road-to-ramadhan/',
+    icon: RoadToRamadhanIcon,
+    bg: 'bg-pastel-yellow ring-2 ring-warning/40',
+    badge: 'Baru',
+  },
   {
     title: "Al-Qur'an",
     href: '/quran/',
@@ -209,21 +224,26 @@ export default function HomePage() {
           <span className="text-[11px] text-text-muted font-medium">Geser untuk fitur lainnya →</span>
         </div>
 
-        <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory overscroll-x-contain touch-pan-x">
+        <div className="flex gap-2.5 overflow-x-auto no-scrollbar pt-2 pb-1 snap-x snap-mandatory overscroll-x-contain touch-pan-x">
           {quickShortcuts.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.title}
                 href={item.href}
-                className="snap-start flex-shrink-0 flex flex-col items-center justify-center w-[74px] p-2 rounded-card bg-surface border border-border hover:border-primary/40 transition-all duration-150 active:scale-95 group shadow-card"
+                className="relative snap-start flex-shrink-0 flex flex-col items-center justify-start w-[80px] p-2 rounded-card bg-surface border border-border hover:border-primary/40 transition-all duration-150 active:scale-95 group shadow-card"
               >
+                {item.badge && (
+                  <span className="absolute -top-1 right-1 text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-pill bg-amber-400 text-[#0D3B13] shadow-subtle leading-none z-10">
+                    {item.badge}
+                  </span>
+                )}
                 <div
                   className={`w-12 h-12 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shadow-subtle border border-black/5 dark:border-white/10 ${item.bg}`}
                 >
                   <Icon size={30} className="w-7.5 h-7.5 transition-transform duration-200 group-hover:scale-110" />
                 </div>
-                <span className="text-[11px] font-bold text-text-primary group-hover:text-primary-text transition-colors mt-2 text-center leading-tight truncate w-full">
+                <span className="text-[10.5px] font-bold text-text-primary group-hover:text-primary-text transition-colors mt-1.5 text-center leading-tight line-clamp-2 min-h-[1.6rem] w-full flex items-center justify-center">
                   {item.title}
                 </span>
               </Link>

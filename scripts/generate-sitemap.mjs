@@ -17,6 +17,7 @@ const staticRoutes = [
   '/kalender/',
   '/kajian/',
   '/belajar/',
+  '/road-to-ramadhan/',
   '/sirah/',
   '/kisah-nabi/',
   '/tajwid/',

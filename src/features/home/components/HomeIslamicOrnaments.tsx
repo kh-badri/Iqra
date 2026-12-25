@@ -986,3 +986,146 @@ export function MimbarDakwahAnimated({
     </svg>
   );
 }
+
+/**
+ * 13. Ikon Akses Cepat: Road To Ramadhan
+ * Jalan emas berkelok menuju kubah masjid & bulan sabit emas bercahaya dengan bintang berkelip.
+ * Sangat ringkas & tajam pada ukuran 30-44px.
+ */
+export function RoadToRamadhanIcon({
+  size = 30,
+  className,
+}: {
+  size?: number | string;
+  className?: string;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gDome = `rtr-d-${uid}`;
+  const gGold = `rtr-g-${uid}`;
+  const gRoad = `rtr-r-${uid}`;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none overflow-visible', className)}
+    >
+      <defs>
+        <linearGradient id={gDome} x1="14" y1="12" x2="34" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" />
+          <stop offset="100%" stopColor="#047857" />
+        </linearGradient>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="55%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <linearGradient id={gRoad} x1="24" y1="28" x2="24" y2="45" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FDE047" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+      </defs>
+
+      {/* Bulan sabit emas berayun */}
+      <g className="animate-crescent-sway" style={{ transformOrigin: '33px 11px' }}>
+        <path
+          d="M34.5 5.2A6.2 6.2 0 1 0 38 15.6A4.9 4.9 0 1 1 34.5 5.2Z"
+          fill={`url(#${gGold})`}
+          stroke="#92400E"
+          strokeWidth="0.4"
+        />
+      </g>
+
+      {/* Bintang berkelip */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '13px 12px' }}>
+        <path d="M13 8L14.2 10.8L17 12L14.2 13.2L13 16L11.8 13.2L9 12L11.8 10.8Z" fill="#F59E0B" />
+      </g>
+
+      {/* Kubah masjid di ujung jalan */}
+      <path d="M14 29C14 19.5 19.2 14.5 24 11.5C28.8 14.5 34 19.5 34 29Z" fill={`url(#${gDome})`} stroke="#065F46" strokeWidth="0.7" />
+      <rect x="11" y="29" width="26" height="5" rx="1.5" fill="#FEFCE8" stroke="#0F766E" strokeWidth="0.7" />
+      <rect x="21" y="29.5" width="6" height="4.5" rx="2.5" fill="#FDE047" className="animate-window-warm-glow" />
+      <line x1="24" y1="11.5" x2="24" y2="7.5" stroke={`url(#${gGold})`} strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="24" cy="7" r="1.4" fill="#FDE047" />
+
+      {/* Jalan emas menuju gerbang masjid */}
+      <path d="M21 34H27L38 44H10L21 34Z" fill={`url(#${gRoad})`} stroke="#92400E" strokeWidth="0.6" />
+      <line x1="24" y1="35.5" x2="24" y2="38" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" strokeOpacity="0.9" />
+      <line x1="24" y1="40" x2="24" y2="42.5" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.9" />
+    </svg>
+  );
+}
+
+/**
+ * 14. Lencana Peringkat / Level Crest (Road To Ramadhan)
+ * Perisai zamrud-emas dengan bulan sabit & bintang berkelip lembut.
+ */
+export function RamadhanTrophyCrest({
+  level,
+  size = 64,
+  className,
+}: {
+  level: number;
+  size?: number;
+  className?: string;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gGold = `rtc-g-${uid}`;
+  const gCore = `rtc-c-${uid}`;
+  const gGlow = `rtc-gl-${uid}`;
+
+  return (
+    <div className={cn('relative inline-flex items-center justify-center shrink-0', className)} style={{ width: size, height: size }}>
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 72 72"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="overflow-visible"
+      >
+        <defs>
+          <linearGradient id={gGold} x1="8" y1="6" x2="64" y2="66" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="50%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#B45309" />
+          </linearGradient>
+          <linearGradient id={gCore} x1="16" y1="14" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#10B981" />
+            <stop offset="100%" stopColor="#064E3B" />
+          </linearGradient>
+          <radialGradient id={gGlow} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <circle cx="36" cy="36" r="34" fill={`url(#${gGlow})`} className="animate-lantern-glow" style={{ transformOrigin: '36px 36px' }} />
+
+        {/* Bintang 8 sudut berputar pelan */}
+        <g className="animate-medallion-cw" style={{ transformOrigin: '36px 36px' }}>
+          <rect x="14" y="14" width="44" height="44" rx="8" fill={`url(#${gGold})`} />
+          <rect x="14" y="14" width="44" height="44" rx="8" transform="rotate(45 36 36)" fill={`url(#${gGold})`} />
+        </g>
+
+        {/* Lingkaran inti zamrud */}
+        <circle cx="36" cy="36" r="22" fill={`url(#${gCore})`} stroke="#FEF08A" strokeWidth="2" />
+
+        {/* Bintang kecil di puncak */}
+        <g className="animate-star-twinkle-bright" style={{ transformOrigin: '54px 14px' }}>
+          <path d="M54 9L55.3 12.7L59 14L55.3 15.3L54 19L52.7 15.3L49 14L52.7 12.7Z" fill="#FEF08A" />
+        </g>
+      </svg>
+
+      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none text-white">
+        <span className="text-[9px] font-extrabold uppercase tracking-wider text-yellow-200">LV</span>
+        <span className="text-lg font-extrabold font-mono tabular-nums">{level}</span>
+      </div>
+    </div>
+  );
+}
