@@ -38,6 +38,8 @@ export function loadRamadhanState(): RamadhanStorageState {
       logs: parsed.logs && typeof parsed.logs === 'object' ? parsed.logs : {},
       customTasks: Array.isArray(parsed.customTasks) ? parsed.customTasks : [],
       version: 1,
+      updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
+      resetAt: typeof parsed.resetAt === 'number' ? parsed.resetAt : 0,
     };
   } catch {
     return createEmptyState();
@@ -49,6 +51,105 @@ export function saveRamadhanState(state: RamadhanStorageState): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {}
+}
+
+/**
+ * Menggabungkan progres Road To Ramadhan lokal dan cloud secara aman tanpa saling menimpa.
+ * - Jika salah satu sisi melakukan reset lebih baru (`resetAt`), sisi tersebut menjadi dasar.
+ * - Untuk tiap tanggal `YYYY-MM-DD`, versi dengan `updatedAt` terbaru yang dipakai.
+ * - Untuk `customTasks`, digabung berdasarkan `id` agar kebiasaan pribadi di HP & laptop terjaga.
+ */
+export function mergeRamadhanStates(
+  local: RamadhanStorageState,
+  remote: RamadhanStorageState
+): { merged: RamadhanStorageState; localHasNewer: boolean } {
+  const localReset = local.resetAt || 0;
+  const remoteReset = remote.resetAt || 0;
+
+  if (remoteReset > localReset) {
+    return {
+      merged: {
+        logs: remote.logs || {},
+        customTasks: Array.isArray(remote.customTasks) ? remote.customTasks : [],
+        version: 1,
+        updatedAt: Math.max(remote.updatedAt || 0, remoteReset),
+        resetAt: remoteReset,
+      },
+      localHasNewer: false,
+    };
+  }
+
+  if (localReset > remoteReset) {
+    return {
+      merged: {
+        logs: local.logs || {},
+        customTasks: Array.isArray(local.customTasks) ? local.customTasks : [],
+        version: 1,
+        updatedAt: Math.max(local.updatedAt || 0, localReset),
+        resetAt: localReset,
+      },
+      localHasNewer: true,
+    };
+  }
+
+  const mergedLogs: RamadhanStorageState['logs'] = {};
+  const allDates = new Set([
+    ...Object.keys(local.logs || {}),
+    ...Object.keys(remote.logs || {}),
+  ]);
+
+  let localHasNewer = false;
+
+  for (const ymd of Array.from(allDates)) {
+    const l = local.logs?.[ymd];
+    const r = remote.logs?.[ymd];
+    if (l && !r) {
+      mergedLogs[ymd] = l;
+      localHasNewer = true;
+    } else if (r && !l) {
+      mergedLogs[ymd] = r;
+    } else if (l && r) {
+      const lTime = l.updatedAt || 0;
+      const rTime = r.updatedAt || 0;
+      if (lTime > rTime) {
+        mergedLogs[ymd] = l;
+        localHasNewer = true;
+      } else if (rTime > lTime) {
+        mergedLogs[ymd] = r;
+      } else {
+        const union = Array.from(new Set([...(l.completedIds || []), ...(r.completedIds || [])]));
+        mergedLogs[ymd] = { completedIds: union, updatedAt: lTime };
+        if (union.length > (r.completedIds || []).length) localHasNewer = true;
+      }
+    }
+  }
+
+  const taskMap = new Map<string, RamadhanTask>();
+  for (const t of remote.customTasks || []) {
+    if (t && t.id) taskMap.set(t.id, t);
+  }
+  for (const t of local.customTasks || []) {
+    if (t && t.id && !taskMap.has(t.id)) {
+      taskMap.set(t.id, t);
+      localHasNewer = true;
+    }
+  }
+
+  const maxUpdated = Math.max(local.updatedAt || 0, remote.updatedAt || 0);
+  if ((local.updatedAt || 0) > (remote.updatedAt || 0)) {
+    localHasNewer = true;
+  }
+
+  return {
+    merged: {
+      logs: mergedLogs,
+      customTasks: Array.from(taskMap.values()),
+      version: 1,
+      updatedAt: maxUpdated,
+      resetAt: Math.max(localReset, remoteReset),
+    },
+    localHasNewer,
+  };
 }
 
 export function getAllTasks(state: RamadhanStorageState): RamadhanTask[] {

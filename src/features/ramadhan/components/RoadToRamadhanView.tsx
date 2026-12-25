@@ -33,8 +33,13 @@ import {
   X,
   CalendarDays,
   Lightbulb,
+  Cloud,
+  CloudOff,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { useAuthStore } from '@/features/auth/authStore';
+import { isFirebaseReady } from '@/lib/firebase';
+import { syncUploadRamadhanState } from '@/features/sync/syncService';
 import {
   formatYMD,
   getFastingsForDate,
@@ -145,6 +150,28 @@ export function RoadToRamadhanView() {
   // Konfirmasi reset aman tanpa window.confirm
   const [confirmReset, setConfirmReset] = React.useState(false);
 
+  // Status sinkronisasi Cloud Google / Firebase
+  const { user, openAuthModal } = useAuthStore();
+  const [syncStatus, setSyncStatus] = React.useState<'local' | 'syncing' | 'synced'>('local');
+  const uploadTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const scheduleCloudSync = React.useCallback(
+    (nextState: RamadhanStorageState) => {
+      const authUser = useAuthStore.getState().user;
+      if (authUser.isGuest || !authUser.id || !isFirebaseReady()) {
+        setSyncStatus('local');
+        return;
+      }
+      setSyncStatus('syncing');
+      if (uploadTimerRef.current) clearTimeout(uploadTimerRef.current);
+      uploadTimerRef.current = setTimeout(async () => {
+        const ok = await syncUploadRamadhanState(authUser.id, nextState);
+        setSyncStatus(ok ? 'synced' : 'local');
+      }, 450);
+    },
+    []
+  );
+
   React.useEffect(() => {
     const now = new Date();
     const ymd = formatYMD(now);
@@ -152,7 +179,33 @@ export function RoadToRamadhanView() {
     setSelectedYmd(ymd);
     setState(loadRamadhanState());
     setMounted(true);
+
+    const authUser = useAuthStore.getState().user;
+    if (!authUser.isGuest && authUser.id && isFirebaseReady()) {
+      setSyncStatus('synced');
+    }
+
+    const onSynced = (e: Event) => {
+      const detail = (e as CustomEvent<RamadhanStorageState>).detail;
+      if (detail) setState(detail);
+      else setState(loadRamadhanState());
+      setSyncStatus('synced');
+    };
+    window.addEventListener('iqraRamadhanSynced', onSynced);
+    return () => {
+      window.removeEventListener('iqraRamadhanSynced', onSynced);
+      if (uploadTimerRef.current) clearTimeout(uploadTimerRef.current);
+    };
   }, []);
+
+  React.useEffect(() => {
+    if (!mounted) return;
+    if (!user.isGuest && user.id && isFirebaseReady()) {
+      setSyncStatus((prev) => (prev === 'syncing' ? prev : 'synced'));
+    } else {
+      setSyncStatus('local');
+    }
+  }, [mounted, user.isGuest, user.id]);
 
   const allTasks = React.useMemo(() => getAllTasks(state), [state]);
 
@@ -251,15 +304,18 @@ export function RoadToRamadhanView() {
         addedXp = true;
       }
 
+      const nowTs = Date.now();
       const updatedIds = Array.from(currentIds);
       const nextState: RamadhanStorageState = {
         ...prev,
         logs: {
           ...prev.logs,
-          [selectedYmd]: { completedIds: updatedIds, updatedAt: Date.now() },
+          [selectedYmd]: { completedIds: updatedIds, updatedAt: nowTs },
         },
+        updatedAt: nowTs,
       };
       saveRamadhanState(nextState);
+      scheduleCloudSync(nextState);
 
       if (!wasDone) {
         const nextTotalXp = getTotalXp(nextState.logs, tasksNow);
@@ -312,8 +368,13 @@ export function RoadToRamadhanView() {
       isCustom: true,
     };
     setState((prev) => {
-      const next = { ...prev, customTasks: [...prev.customTasks, newTask] };
+      const next: RamadhanStorageState = {
+        ...prev,
+        customTasks: [...prev.customTasks, newTask],
+        updatedAt: Date.now(),
+      };
       saveRamadhanState(next);
+      scheduleCloudSync(next);
       return next;
     });
     setCustomTitle('');
@@ -329,20 +390,28 @@ export function RoadToRamadhanView() {
           completedIds: (v.completedIds || []).filter((cid) => cid !== id),
         };
       }
-      const next = {
+      const next: RamadhanStorageState = {
         ...prev,
         customTasks: prev.customTasks.filter((t) => t.id !== id),
         logs: cleanedLogs,
+        updatedAt: Date.now(),
       };
       saveRamadhanState(next);
+      scheduleCloudSync(next);
       return next;
     });
   };
 
   const handleResetAll = () => {
-    const empty = createEmptyState();
+    const nowTs = Date.now();
+    const empty: RamadhanStorageState = {
+      ...createEmptyState(),
+      updatedAt: nowTs,
+      resetAt: nowTs,
+    };
     setState(empty);
     saveRamadhanState(empty);
+    scheduleCloudSync(empty);
     setConfirmReset(false);
     setCelebration(null);
   };
@@ -361,8 +430,8 @@ export function RoadToRamadhanView() {
 
   return (
     <div className="space-y-5 sm:space-y-6 pb-8 animate-fade-in-up">
-      {/* Top Breadcrumb */}
-      <div className="flex items-center justify-between gap-2">
+      {/* Top Breadcrumb + Status Sinkron Cloud */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-text-secondary hover:text-primary-text transition-colors h-9 px-3 rounded-pill bg-surface border border-border shadow-subtle"
@@ -371,10 +440,32 @@ export function RoadToRamadhanView() {
           <span>Beranda</span>
         </Link>
 
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-pill bg-pastel-green text-primary-text border border-primary/20">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{countdown.phaseLabel}</span>
-        </span>
+        <div className="flex items-center gap-2 flex-wrap">
+          {!user.isGuest && isFirebaseReady() ? (
+            <span
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-pill bg-pastel-green/70 text-primary-text border border-primary/20"
+              title="Progres Road To Ramadhan tersinkron ke akun Google/Firebase"
+            >
+              <Cloud className={cn('w-3.5 h-3.5', syncStatus === 'syncing' && 'animate-pulse')} />
+              <span>{syncStatus === 'syncing' ? 'Menyinkronkan...' : 'Tersinkron Google'}</span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-pill bg-surface border border-border hover:border-primary/40 text-text-secondary hover:text-primary-text transition-colors shadow-subtle active:scale-95"
+              title="Masuk akun Google agar progres tersinkron lintas perangkat"
+            >
+              <CloudOff className="w-3.5 h-3.5" />
+              <span>Lokal · Sinkron Google</span>
+            </button>
+          )}
+
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1 rounded-pill bg-pastel-green text-primary-text border border-primary/20">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{countdown.phaseLabel}</span>
+          </span>
+        </div>
       </div>
 
       {/* ── HERO CARD: Countdown Menuju Ramadhan + Animasi Islami ── */}
@@ -1130,10 +1221,14 @@ export function RoadToRamadhanView() {
           <Card className="p-4 bg-surface border-border shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="text-xs font-extrabold text-text-primary">
-                Data Disimpan Lokal di Perangkat
+                {!user.isGuest && isFirebaseReady()
+                  ? 'Tersimpan Lokal & Tersinkron ke Akun Google'
+                  : 'Data Disimpan Lokal di Perangkat'}
               </div>
               <p className="text-[11px] text-text-secondary mt-0.5">
-                Semua progres checklist, XP, dan kebiasaan kustom tersimpan otomatis &amp; bisa dipakai offline.
+                {!user.isGuest && isFirebaseReady()
+                  ? 'Progres checklist, XP, level, dan kebiasaan kustom dicadangkan otomatis ke cloud dan tetap jalan offline.'
+                  : 'Masuk dengan akun Google agar progres Road To Ramadhan otomatis tersinkron lintas perangkat.'}
               </p>
             </div>
 

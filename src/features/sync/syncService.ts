@@ -15,6 +15,12 @@ import {
   type StudentProfile,
 } from '@/lib/db';
 import { useAuthStore } from '@/features/auth/authStore';
+import {
+  loadRamadhanState,
+  mergeRamadhanStates,
+  saveRamadhanState,
+} from '@/features/ramadhan/ramadhanService';
+import type { RamadhanStorageState } from '@/features/ramadhan/types';
 
 // Mengubah refId menjadi ID dokumen yang aman untuk Firestore (misal 'ayah-1-1')
 function getSafeDocId(refId: string): string {
@@ -272,6 +278,42 @@ export async function syncAllUserData(userId: string): Promise<{
       console.warn('Gagal sinkronisasi students:', studentsErr);
     }
 
+    // 6. Sinkronisasi Road To Ramadhan (logs, XP/level derived, kebiasaan kustom)
+    try {
+      const rtrDocRef = doc(firestore, `users/${userId}/profile`, 'roadToRamadhan');
+      const rtrSnap = await getDoc(rtrDocRef);
+      const localRtr = loadRamadhanState();
+      const hasLocalData =
+        Object.keys(localRtr.logs || {}).length > 0 ||
+        (localRtr.customTasks || []).length > 0 ||
+        (localRtr.resetAt || 0) > 0;
+
+      if (rtrSnap.exists()) {
+        const remoteData = rtrSnap.data() as Partial<RamadhanStorageState>;
+        const remoteRtr: RamadhanStorageState = {
+          logs: remoteData.logs && typeof remoteData.logs === 'object' ? remoteData.logs : {},
+          customTasks: Array.isArray(remoteData.customTasks) ? remoteData.customTasks : [],
+          version: 1,
+          updatedAt: typeof remoteData.updatedAt === 'number' ? remoteData.updatedAt : 0,
+          resetAt: typeof remoteData.resetAt === 'number' ? remoteData.resetAt : 0,
+        };
+        const { merged, localHasNewer } = mergeRamadhanStates(localRtr, remoteRtr);
+        saveRamadhanState(merged);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('iqraRamadhanSynced', { detail: merged }));
+        }
+        if (localHasNewer) {
+          await setDoc(rtrDocRef, merged);
+        }
+        syncedCount++;
+      } else if (hasLocalData) {
+        await setDoc(rtrDocRef, localRtr);
+        syncedCount++;
+      }
+    } catch (rtrErr) {
+      console.warn('Gagal sinkronisasi Road To Ramadhan:', rtrErr);
+    }
+
     console.log(`[Firebase Sync] Sukses sinkronisasi data user ${userId} (${syncedCount} item)`);
     return { success: true, syncedBookmarks: syncedCount };
   } catch (err: any) {
@@ -418,6 +460,33 @@ export async function syncDeleteStudent(userId: string, docId: string) {
     await deleteDoc(doc(firestore, `users/${userId}/students`, docId));
   } catch (err) {
     console.warn('Gagal menghapus student dari Cloud:', err);
+  }
+}
+
+/**
+ * Unggah progres Road To Ramadhan ke Cloud Firestore (users/{userId}/profile/roadToRamadhan)
+ */
+export async function syncUploadRamadhanState(
+  userId: string,
+  state: RamadhanStorageState
+): Promise<boolean> {
+  if (!userId || userId === 'guest') return false;
+  const firestore = getFirebaseFirestore();
+  if (!firestore) return false;
+
+  try {
+    const rtrDocRef = doc(firestore, `users/${userId}/profile`, 'roadToRamadhan');
+    await setDoc(rtrDocRef, {
+      logs: state.logs || {},
+      customTasks: state.customTasks || [],
+      version: 1,
+      updatedAt: state.updatedAt || Date.now(),
+      resetAt: state.resetAt || 0,
+    });
+    return true;
+  } catch (err) {
+    console.warn('Gagal mengunggah progres Road To Ramadhan ke Cloud:', err);
+    return false;
   }
 }
 

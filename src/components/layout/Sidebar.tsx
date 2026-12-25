@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from './ThemeToggle';
+import { UpdatesBellButton } from '@/features/updates/components/UpdatesBellButton';
 import { UserProfileCard } from '@/features/auth/components/UserProfileCard';
 
 const mainNavItems = [
@@ -77,26 +78,29 @@ export function Sidebar() {
         aria-label="Navigasi Desktop"
       >
         {/* Brand Header */}
-        <div className="p-5 border-b border-border flex items-center justify-between flex-shrink-0">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative">
+        <div className="px-4 py-5 border-b border-border flex items-center justify-between gap-2 flex-shrink-0">
+          <Link href="/" className="flex items-center gap-2.5 group min-w-0">
+            <div className="relative shrink-0">
               <img
                 src="/icons/icon-192.png?v=lime"
                 alt="Logo Iqra"
-                className="w-10 h-10 rounded-xl shadow-subtle group-hover:scale-105 transition-transform duration-200 object-cover ring-1 ring-border/50"
+                className="w-9 h-9 lg:w-10 lg:h-10 rounded-xl shadow-subtle group-hover:scale-105 transition-transform duration-200 object-cover ring-1 ring-border/50"
               />
               <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-surface flex items-center justify-center animate-pulse-dot" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="text-[15px] font-extrabold text-text-primary tracking-tight leading-snug group-hover:text-primary transition-colors">
                 Iqra
               </div>
-              <div className="text-[11px] text-text-secondary leading-none mt-0.5 font-medium">
+              <div className="text-[10px] lg:text-[11px] text-text-secondary leading-none mt-0.5 font-medium truncate">
                 Belajar Agama Islam
               </div>
             </div>
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-1.5 shrink-0">
+            <UpdatesBellButton />
+            <ThemeToggle />
+          </div>
         </div>
 
         {/* Navigation Links (Scroll Mandiri bila layar pendek) */}

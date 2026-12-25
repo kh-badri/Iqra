@@ -50,6 +50,8 @@ export interface RamadhanStorageState {
   logs: Record<string, RamadhanDayLog>;
   customTasks: RamadhanTask[];
   version: 1;
+  updatedAt?: number;
+  resetAt?: number;
 }
 
 export interface RamadhanLevel {

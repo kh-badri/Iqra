@@ -4,7 +4,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from './ThemeToggle';
-import { Bookmark, Search, Bell, Maximize2, Minimize2 } from 'lucide-react';
+import { UpdatesBellButton } from '@/features/updates/components/UpdatesBellButton';
+import { Bookmark, Search, Maximize2, Minimize2 } from 'lucide-react';
 import { UserAvatarButton } from '@/features/auth/components/UserAvatarButton';
 import { cn } from '@/lib/utils';
 
@@ -93,25 +94,25 @@ export function MobileHeader() {
             </div>
           </Link>
 
-          {/* Action Buttons: Search, Bookmark, Theme Toggle */}
-          <div className="flex items-center gap-1.5">
+          {/* Action Buttons: Search, Bookmark, Updates Bell, Theme Toggle */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               onClick={handleOpenSearch}
-              className="w-9 h-9 rounded-button bg-surface-alt flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-border/40 transition-all duration-150 active:scale-90"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-button bg-surface-alt flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-border/40 transition-all duration-150 active:scale-90"
               aria-label="Cari di Iqra"
             >
               <Search className="w-4 h-4" />
             </button>
             <Link
               href="/bookmark/"
-              className="w-9 h-9 rounded-button bg-surface-alt flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-border/40 transition-all duration-150 active:scale-90"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-button bg-surface-alt flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-border/40 transition-all duration-150 active:scale-90"
               aria-label="Bookmark Tersimpan"
             >
               <Bookmark className="w-4 h-4" />
             </Link>
             <button
               onClick={toggleFullscreen}
-              className="w-9 h-9 rounded-button bg-surface-alt flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-border/40 transition-all duration-150 active:scale-90"
+              className="hidden sm:flex w-9 h-9 rounded-button bg-surface-alt items-center justify-center text-text-secondary hover:text-text-primary hover:bg-border/40 transition-all duration-150 active:scale-90"
               aria-label={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh (Fullscreen)'}
               title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh (Fullscreen)'}
             >
@@ -122,7 +123,8 @@ export function MobileHeader() {
               )}
             </button>
             <UserAvatarButton />
-            <ThemeToggle className="w-9 h-9 rounded-button" />
+            <UpdatesBellButton className="w-8 h-8 sm:w-9 sm:h-9 rounded-button" />
+            <ThemeToggle className="w-8 h-8 sm:w-9 sm:h-9 rounded-button" />
           </div>
         </div>
       </div>
