@@ -11,7 +11,7 @@ export interface AppUpdateItem {
   ctaLabel?: string;
 }
 
-export const CURRENT_APP_VERSION = 'v1.6.0';
+export const CURRENT_APP_VERSION = 'v1.6.2';
 export const SEEN_UPDATES_STORAGE_KEY = 'iqra_seen_update_ids_v1';
 
 /**
@@ -20,6 +20,17 @@ export const SEEN_UPDATES_STORAGE_KEY = 'iqra_seen_update_ids_v1';
  * agar badge angka merah pada tombol lonceng otomatis muncul bagi pengguna.
  */
 export const APP_UPDATES: AppUpdateItem[] = [
+  {
+    id: 'v1.6.2-masukan-tab',
+    version: 'v1.6.2',
+    date: '25 Des 2026',
+    type: 'new',
+    title: 'Tab Masukan & Saran Langsung di Lonceng',
+    summary:
+      'Kirim saran fitur, kritik, atau koreksi bacaan langsung dari tab Masukan di tombol lonceng. Wajib masuk akun Google terlebih dahulu dan langsung tersimpan ke Cloud Firestore & panel admin. Sekaligus merampingkan hero Road To Ramadhan di mobile.',
+    href: '/road-to-ramadhan/',
+    ctaLabel: 'Lihat Road To Ramadhan',
+  },
   {
     id: 'v1.6.0-sync-and-bell',
     version: 'v1.6.0',
