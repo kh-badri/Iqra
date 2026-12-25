@@ -12,6 +12,8 @@ import {
   MihrabArchSilhouette,
   FloatingCrescentStars,
   RoadToRamadhanIcon,
+  HajjUmrahQuickIcon,
+  ZakatQuickIcon,
 } from '@/features/home/components/HomeIslamicOrnaments';
 import {
   QuranIcon,
@@ -38,6 +40,20 @@ const quickShortcuts: Array<{
     href: '/road-to-ramadhan/',
     icon: RoadToRamadhanIcon,
     bg: 'bg-pastel-yellow ring-2 ring-warning/40',
+    badge: 'Baru',
+  },
+  {
+    title: 'Haji & Umrah',
+    href: '/haji-umrah/',
+    icon: HajjUmrahQuickIcon,
+    bg: 'bg-pastel-cyan ring-1 ring-primary/30',
+    badge: 'Baru',
+  },
+  {
+    title: 'Kalkulator Zakat',
+    href: '/zakat/',
+    icon: ZakatQuickIcon,
+    bg: 'bg-pastel-green ring-1 ring-primary/30',
     badge: 'Baru',
   },
   {
@@ -184,6 +200,22 @@ const features = [
     icon: KajianIcon,
     badge: 'Streaming',
     bg: 'bg-pastel-orange',
+  },
+  {
+    title: 'Haji & Umrah',
+    desc: 'Tata cara manasik urut, rukun, wajib, miqat & doa shahih',
+    href: '/haji-umrah/',
+    icon: HajjUmrahQuickIcon,
+    badge: 'Baru',
+    bg: 'bg-pastel-cyan',
+  },
+  {
+    title: 'Kalkulator Zakat',
+    desc: 'Hitung zakat penghasilan, maal, emas, usaha, panen & fitrah',
+    href: '/zakat/',
+    icon: ZakatQuickIcon,
+    badge: 'Baru',
+    bg: 'bg-pastel-green',
   },
 ];
 

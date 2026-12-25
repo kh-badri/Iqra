@@ -1483,5 +1483,23 @@
     "arabic": "حديث جبريل عليه السلام",
     "keywords": "rukun islam rukun iman ihsan hadits jibril muslim 1",
     "href": "/hadits/baca/?kitab=muslim&no=1"
+  },
+  {
+    "type": "tajwid",
+    "badge": "Manasik",
+    "title": "Panduan Ibadah Haji & Umrah Lengkap",
+    "subtitle": "Tata cara manasik urut, rukun, wajib, miqat, larangan ihram & doa shahih",
+    "arabic": "الحج والعمرة",
+    "keywords": "haji umrah umroh manasik thawaf sai tahallul wukuf arafah ihram talbiyah miqat jumrah mina muzdalifah",
+    "href": "/haji-umrah/"
+  },
+  {
+    "type": "tajwid",
+    "badge": "Zakat",
+    "title": "Kalkulator & Panduan Zakat Lengkap",
+    "subtitle": "Hitung zakat penghasilan, tabungan, emas, usaha, pertanian & zakat fitrah",
+    "arabic": "حاسبة الزكاة",
+    "keywords": "kalkulator zakat maal fitrah penghasilan profesi emas perak perdagangan pertanian nishab haul 8 asnaf mustahik",
+    "href": "/zakat/"
   }
 ]

@@ -11,7 +11,7 @@ export interface AppUpdateItem {
   ctaLabel?: string;
 }
 
-export const CURRENT_APP_VERSION = 'v1.6.2';
+export const CURRENT_APP_VERSION = 'v1.6.3';
 export const SEEN_UPDATES_STORAGE_KEY = 'iqra_seen_update_ids_v1';
 
 /**
@@ -20,6 +20,17 @@ export const SEEN_UPDATES_STORAGE_KEY = 'iqra_seen_update_ids_v1';
  * agar badge angka merah pada tombol lonceng otomatis muncul bagi pengguna.
  */
 export const APP_UPDATES: AppUpdateItem[] = [
+  {
+    id: 'v1.6.3-haji-umrah-zakat',
+    version: 'v1.6.3',
+    date: '25 Des 2026',
+    type: 'new',
+    title: 'Fitur Baru: Panduan Haji & Umrah + Kalkulator Zakat',
+    summary:
+      'Dua tombol baru hadir di Akses Cepat Beranda! (1) Panduan Haji & Umrah lengkap dengan urutan manasik, rukun, wajib, miqat, larangan ihram & doa shahih. (2) Kalkulator & Panduan Zakat (penghasilan, tabungan, emas/perak, perdagangan, pertanian, zakat fitrah) beserta 8 asnaf & niat zakat.',
+    href: '/zakat/',
+    ctaLabel: 'Buka Kalkulator Zakat',
+  },
   {
     id: 'v1.6.2-masukan-tab',
     version: 'v1.6.2',

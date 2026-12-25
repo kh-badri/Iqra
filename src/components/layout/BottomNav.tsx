@@ -64,7 +64,8 @@ export function BottomNav() {
         pathname.startsWith('/hadits') ||
         pathname.startsWith('/tajwid') ||
         pathname.startsWith('/kisah-nabi') ||
-        pathname.startsWith('/kajian')
+        pathname.startsWith('/kajian') ||
+        pathname.startsWith('/haji-umrah')
       );
     }
     if (itemHref === '/lainnya/') {
@@ -73,7 +74,8 @@ export function BottomNav() {
         pathname.startsWith('/pengaturan') ||
         pathname.startsWith('/pasang') ||
         pathname.startsWith('/tentang') ||
-        pathname.startsWith('/bookmark')
+        pathname.startsWith('/bookmark') ||
+        pathname.startsWith('/zakat')
       );
     }
     return pathname.startsWith(itemHref);

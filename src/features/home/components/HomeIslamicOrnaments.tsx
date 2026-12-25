@@ -1129,3 +1129,447 @@ export function RamadhanTrophyCrest({
     </div>
   );
 }
+
+/**
+ * 15. Ikon Akses Cepat: Haji & Umrah
+ * Ka'bah megah berkiswah emas dengan cincin orbit Thawaf bercahaya, kubah zamrud,
+ * bulan sabit emas berayun, dan bintang berkelip.
+ */
+export function HajjUmrahQuickIcon({
+  size = 30,
+  className,
+}: {
+  size?: number | string;
+  className?: string;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gGold = `huq-g-${uid}`;
+  const gKaaba = `huq-k-${uid}`;
+  const gOrbit = `huq-o-${uid}`;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none overflow-visible', className)}
+    >
+      <defs>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="50%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <linearGradient id={gKaaba} x1="14" y1="12" x2="34" y2="36" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#3F3F46" />
+          <stop offset="100%" stopColor="#09090B" />
+        </linearGradient>
+        <linearGradient id={gOrbit} x1="4" y1="30" x2="44" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10B981" />
+          <stop offset="50%" stopColor="#FDE047" />
+          <stop offset="100%" stopColor="#0D9488" />
+        </linearGradient>
+      </defs>
+
+      {/* Bulan sabit emas kecil */}
+      <g className="animate-crescent-sway" style={{ transformOrigin: '37px 10px' }}>
+        <path
+          d="M38.2 5.2A5.2 5.2 0 1 0 41.2 13.8A4.1 4.1 0 1 1 38.2 5.2Z"
+          fill={`url(#${gGold})`}
+        />
+      </g>
+
+      {/* Bintang berkelip */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '11px 11px' }}>
+        <path d="M11 7.5L12 10L14.5 11L12 12L11 14.5L10 12L7.5 11L10 10Z" fill="#F59E0B" />
+      </g>
+
+      {/* Lingkar belakang orbit Thawaf */}
+      <ellipse
+        cx="24"
+        cy="34.5"
+        rx="18.5"
+        ry="6.2"
+        stroke={`url(#${gOrbit})`}
+        strokeWidth="2"
+        strokeDasharray="4 2.5"
+        opacity="0.7"
+      />
+
+      {/* Bangunan Ka'bah */}
+      <rect
+        x="14.5"
+        y="14"
+        width="19"
+        height="21"
+        rx="2.2"
+        fill={`url(#${gKaaba})`}
+        stroke={`url(#${gGold})`}
+        strokeWidth="0.9"
+      />
+      {/* Pita Kiswah Emas (Hizam) */}
+      <rect x="14.5" y="18.5" width="19" height="3.2" fill={`url(#${gGold})`} />
+      {/* Pintu Emas Ka'bah */}
+      <rect
+        x="25.5"
+        y="24.5"
+        width="4.2"
+        height="7.5"
+        rx="0.9"
+        fill={`url(#${gGold})`}
+        className="animate-window-warm-glow"
+      />
+      {/* Pondasi marmer Shadharwan */}
+      <rect x="13" y="34" width="22" height="2.4" rx="1.2" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="0.6" />
+
+      {/* Lingkar depan orbit Thawaf + titik cahaya jamaah */}
+      <path
+        d="M5.5 34.5C5.5 38 13.8 40.8 24 40.8C34.2 40.8 42.5 38 42.5 34.5"
+        stroke={`url(#${gOrbit})`}
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+      <circle cx="14" cy="39.5" r="2" fill="#FEF08A" className="animate-star-twinkle" />
+      <circle cx="24" cy="40.8" r="2.2" fill="#34D399" className="animate-star-twinkle delay-120" />
+      <circle cx="34" cy="39.5" r="2" fill="#FEF08A" className="animate-star-twinkle delay-200" />
+    </svg>
+  );
+}
+
+/**
+ * 16. Ikon Akses Cepat: Kalkulator & Panduan Zakat
+ * Koin Dinar Emas berukir bulan-bintang yang mengapung lembut di atas tangan/wadah
+ * zamrud keberkahan dengan tunas tumbuh & kilau bintang.
+ */
+export function ZakatQuickIcon({
+  size = 30,
+  className,
+}: {
+  size?: number | string;
+  className?: string;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gGold = `zkq-g-${uid}`;
+  const gGoldInner = `zkq-gi-${uid}`;
+  const gEmerald = `zkq-e-${uid}`;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none overflow-visible', className)}
+    >
+      <defs>
+        <linearGradient id={gGold} x1="10" y1="6" x2="38" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="50%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <radialGradient id={gGoldInner} cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stopColor="#FEF9C3" />
+          <stop offset="65%" stopColor="#FACC15" />
+          <stop offset="100%" stopColor="#CA8A04" />
+        </radialGradient>
+        <linearGradient id={gEmerald} x1="8" y1="28" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" />
+          <stop offset="100%" stopColor="#047857" />
+        </linearGradient>
+      </defs>
+
+      {/* Bintang berkah */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '38px 11px' }}>
+        <path d="M38 7L39.2 9.8L42 11L39.2 12.2L38 15L36.8 12.2L34 11L36.8 9.8Z" fill="#F59E0B" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-160" style={{ transformOrigin: '10px 15px' }}>
+        <path d="M10 12L10.9 14.1L13 15L10.9 15.9L10 18L9.1 15.9L7 15L9.1 14.1Z" fill="#10B981" />
+      </g>
+
+      {/* Koin Dinar Emas Mengapung */}
+      <g className="animate-rehal-float" style={{ transformOrigin: '24px 19px' }}>
+        <circle cx="24" cy="19" r="11.5" fill={`url(#${gGold})`} stroke="#92400E" strokeWidth="0.9" />
+        <circle cx="24" cy="19" r="8.8" fill={`url(#${gGoldInner})`} stroke="#B45309" strokeWidth="0.7" strokeDasharray="2 1.4" />
+        {/* Ukiran bulan sabit & tunas di dalam koin */}
+        <path
+          d="M25.4 13.8A5.2 5.2 0 1 0 28.4 22.4A4.1 4.1 0 1 1 25.4 13.8Z"
+          fill="#92400E"
+          fillOpacity="0.82"
+        />
+        <circle cx="26.5" cy="17.8" r="1.3" fill="#047857" />
+      </g>
+
+      {/* Mangkuk / Tangan Penyalur & Daun Tumbuh Berkah */}
+      <path
+        d="M9 34.5C9 33 10.2 32 11.8 32H36.2C37.8 32 39 33 39 34.5C39 39.2 32.5 42.5 24 42.5C15.5 42.5 9 39.2 9 34.5Z"
+        fill={`url(#${gEmerald})`}
+        stroke="#065F46"
+        strokeWidth="0.8"
+      />
+      {/* Pita emas pada wadah zakat */}
+      <path d="M12 35.2H36" stroke={`url(#${gGold})`} strokeWidth="1.6" strokeLinecap="round" />
+      {/* Tunas daun kembar simbol harta tumbuh berkah */}
+      <path d="M15 32C12 28.5 9 28 8 30.5C10 32.5 12.8 32.8 15 32Z" fill="#10B981" />
+      <path d="M33 32C36 28.5 39 28 40 30.5C38 32.5 35.2 32.8 33 32Z" fill="#10B981" />
+    </svg>
+  );
+}
+
+/**
+ * 17. Ornamen Hero Haji & Umrah: Ka'bah Masjidil Haram & Pusaran Cahaya Thawaf
+ * 100% inline SVG + CSS GPU transform/opacity (super ringan 60fps).
+ */
+export function KaabaTawafSceneAnimated({
+  className,
+  width = 118,
+}: {
+  className?: string;
+  width?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gGold = `kts-g-${uid}`;
+  const gKaaba = `kts-k-${uid}`;
+  const gKaabaSide = `kts-ks-${uid}`;
+  const gGlow = `kts-gl-${uid}`;
+  const gMinaret = `kts-mn-${uid}`;
+  const height = Math.round((width * 88) / 118);
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 118 88"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none overflow-visible', className)}
+    >
+      <defs>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF9C3" />
+          <stop offset="50%" stopColor="#FACC15" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <linearGradient id={gKaaba} x1="38" y1="24" x2="62" y2="66" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#27272A" />
+          <stop offset="100%" stopColor="#09090B" />
+        </linearGradient>
+        <linearGradient id={gKaabaSide} x1="59" y1="24" x2="80" y2="66" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#18181B" />
+          <stop offset="100%" stopColor="#030712" />
+        </linearGradient>
+        <radialGradient id={gGlow} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.55" />
+          <stop offset="60%" stopColor="#34D399" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={gMinaret} x1="0" y1="14" x2="0" y2="70" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEFCE8" />
+          <stop offset="100%" stopColor="#D1FAE5" />
+        </linearGradient>
+      </defs>
+
+      {/* Halo cahaya Baitullah */}
+      <circle
+        cx="59"
+        cy="46"
+        r="40"
+        fill={`url(#${gGlow})`}
+        className="animate-lantern-glow"
+        style={{ transformOrigin: '59px 46px' }}
+      />
+
+      {/* Bintang-bintang langit Makkah */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '30px 14px' }}>
+        <path d="M30 9L31.4 12.6L35 14L31.4 15.4L30 19L28.6 15.4L25 14L28.6 12.6Z" fill="#FEF08A" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-160" style={{ transformOrigin: '88px 13px' }}>
+        <path d="M88 8.5L89.2 11.8L92.5 13L89.2 14.2L88 17.5L86.8 14.2L83.5 13L86.8 11.8Z" fill="#FFFFFF" />
+      </g>
+
+      {/* Bulan sabit emas di atas Ka'bah */}
+      <g className="animate-crescent-sway" style={{ transformOrigin: '59px 12px' }}>
+        <path
+          d="M61.5 4.5A7.2 7.2 0 1 0 65.5 17A5.7 5.7 0 1 1 61.5 4.5Z"
+          fill={`url(#${gGold})`}
+        />
+      </g>
+
+      {/* Menara Masjidil Haram Kiri & Kanan */}
+      <g opacity="0.92">
+        <rect x="13" y="28" width="7.5" height="36" rx="1" fill={`url(#${gMinaret})`} />
+        <rect x="11.5" y="26.5" width="10.5" height="2.6" rx="1" fill={`url(#${gGold})`} />
+        <path d="M13 26.5Q16.75 18 20.5 26.5Z" fill="#0D9488" />
+        <line x1="16.75" y1="18.5" x2="16.75" y2="14" stroke={`url(#${gGold})`} strokeWidth="1.2" strokeLinecap="round" />
+        <rect x="15.2" y="36" width="3" height="6" rx="1.5" fill="#FACC15" className="animate-window-warm-glow" />
+
+        <rect x="97.5" y="28" width="7.5" height="36" rx="1" fill={`url(#${gMinaret})`} />
+        <rect x="96" y="26.5" width="10.5" height="2.6" rx="1" fill={`url(#${gGold})`} />
+        <path d="M97.5 26.5Q101.25 18 105 26.5Z" fill="#0D9488" />
+        <line x1="101.25" y1="18.5" x2="101.25" y2="14" stroke={`url(#${gGold})`} strokeWidth="1.2" strokeLinecap="round" />
+        <rect x="99.8" y="36" width="3" height="6" rx="1.5" fill="#FACC15" className="animate-window-warm-glow delay-120" />
+      </g>
+
+      {/* Lingkaran Mataf Marmer Putih & Cincin Orbit Thawaf Belakang */}
+      <ellipse cx="59" cy="65" rx="44" ry="12.5" fill="#FFFFFF" fillOpacity="0.18" stroke="#FEF08A" strokeOpacity="0.45" strokeWidth="1" />
+      <ellipse cx="59" cy="65" rx="34" ry="9.2" stroke="#FEF08A" strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="4 3" />
+
+      {/* Bangunan Ka'bah 3D Isometrik */}
+      <g className="animate-rehal-float" style={{ transformOrigin: '59px 47px' }}>
+        {/* Atap Ka'bah */}
+        <path d="M59 24L79 30L59 36L39 30Z" fill="#3F3F46" stroke={`url(#${gGold})`} strokeWidth="0.8" />
+        {/* Sisi Kiri */}
+        <path d="M39 30L59 36V65L39 58.5Z" fill={`url(#${gKaaba})`} stroke="#000000" strokeWidth="0.5" />
+        {/* Sisi Kanan */}
+        <path d="M59 36L79 30V58.5L59 65Z" fill={`url(#${gKaabaSide})`} stroke="#000000" strokeWidth="0.5" />
+
+        {/* Sabuk Emas Kiswah (Hizam) */}
+        <path d="M39 37.5L59 43.5L79 37.5V41.5L59 47.5L39 41.5Z" fill={`url(#${gGold})`} />
+
+        {/* Ornamen Kaligrafi Emas Kecil & Pintu Ka'bah (Bab Al-Ka'bah) */}
+        <rect x="44" y="45" width="4.5" height="3" rx="0.8" transform="skewY(16)" fill={`url(#${gGold})`} opacity="0.9" />
+        <path
+          d="M64 49.5L70 47.6V59.6L64 61.5Z"
+          fill={`url(#${gGold})`}
+          className="animate-window-warm-glow"
+        />
+        {/* Hajar Aswad di sudut tengah bawah */}
+        <ellipse cx="59" cy="57" rx="1.8" ry="2.3" fill="#FEF08A" stroke="#92400E" strokeWidth="0.7" />
+
+        {/* Pondasi Marmer Shadharwan */}
+        <path d="M37.5 58.5L59 65.5L80.5 58.5L79 57L59 63.5L39 57Z" fill="#F8FAFC" />
+      </g>
+
+      {/* Busur Depan Thawaf & Cahaya Jamaah Thawaf */}
+      <path
+        d="M19 66.5C23 73.5 39.5 77.5 59 77.5C78.5 77.5 95 73.5 99 66.5"
+        stroke={`url(#${gGold})`}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <circle cx="33" cy="73.5" r="2.2" fill="#FFFFFF" className="animate-star-twinkle" />
+      <circle cx="49" cy="76.8" r="2.5" fill="#FEF08A" className="animate-star-twinkle delay-80" />
+      <circle cx="68" cy="76.8" r="2.4" fill="#FFFFFF" className="animate-star-twinkle delay-160" />
+      <circle cx="84" cy="73.5" r="2.1" fill="#A7F3D0" className="animate-star-twinkle delay-240" />
+    </svg>
+  );
+}
+
+/**
+ * 18. Ornamen Hero Zakat: Timbangan Mizan Emas, Koin Dinar & Tunas Keberkahan
+ * 100% inline SVG + CSS GPU transform/opacity (super ringan 60fps).
+ */
+export function ZakatMizanCoinAnimated({
+  className,
+  width = 116,
+}: {
+  className?: string;
+  width?: number;
+}) {
+  const uid = React.useId().replace(/:/g, '');
+  const gGold = `zmc-g-${uid}`;
+  const gCoin = `zmc-c-${uid}`;
+  const gEmerald = `zmc-e-${uid}`;
+  const gGlow = `zmc-gl-${uid}`;
+  const height = Math.round((width * 86) / 116);
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 116 86"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn('pointer-events-none select-none overflow-visible', className)}
+    >
+      <defs>
+        <linearGradient id={gGold} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF9C3" />
+          <stop offset="50%" stopColor="#FACC15" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <radialGradient id={gCoin} cx="38%" cy="35%" r="65%">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="60%" stopColor="#FACC15" />
+          <stop offset="100%" stopColor="#CA8A04" />
+        </radialGradient>
+        <linearGradient id={gEmerald} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#6EE7B7" />
+          <stop offset="100%" stopColor="#047857" />
+        </linearGradient>
+        <radialGradient id={gGlow} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.55" />
+          <stop offset="65%" stopColor="#34D399" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Halo cahaya berkah */}
+      <circle
+        cx="58"
+        cy="44"
+        r="38"
+        fill={`url(#${gGlow})`}
+        className="animate-lantern-glow"
+        style={{ transformOrigin: '58px 44px' }}
+      />
+
+      {/* Bintang-bintang kilau */}
+      <g className="animate-star-twinkle-bright" style={{ transformOrigin: '22px 16px' }}>
+        <path d="M22 11L23.4 14.6L27 16L23.4 17.4L22 21L20.6 17.4L17 16L20.6 14.6Z" fill="#FEF08A" />
+      </g>
+      <g className="animate-star-twinkle-bright delay-160" style={{ transformOrigin: '95px 15px' }}>
+        <path d="M95 10.5L96.2 13.8L99.5 15L96.2 16.2L95 19.5L93.8 16.2L90.5 15L93.8 13.8Z" fill="#FFFFFF" />
+      </g>
+
+      {/* Tiang Tengah & Alas Timbangan Mizan */}
+      <rect x="40" y="73" width="36" height="5" rx="2.5" fill={`url(#${gGold})`} stroke="#78350F" strokeWidth="0.7" />
+      <path d="M46 73L50 67H66L70 73Z" fill="#065F46" stroke={`url(#${gGold})`} strokeWidth="0.9" />
+      <rect x="56.2" y="21" width="3.6" height="47" rx="1.8" fill={`url(#${gGold})`} stroke="#78350F" strokeWidth="0.6" />
+
+      {/* Puncak Bulan Sabit di Atas Mizan */}
+      <g className="animate-crescent-sway" style={{ transformOrigin: '58px 13px' }}>
+        <path
+          d="M60.2 6.8A6 6 0 1 0 63.4 17A4.8 4.8 0 1 1 60.2 6.8Z"
+          fill={`url(#${gGold})`}
+        />
+      </g>
+
+      {/* Lengan Mizan & Dua Piringan Timbangan Berayun Halus */}
+      <g className="animate-tasbih-sway" style={{ transformOrigin: '58px 25px' }}>
+        {/* Palang Mizan */}
+        <path d="M22 25C34 22 46 25 58 25C70 25 82 22 94 25" stroke={`url(#${gGold})`} strokeWidth="3" strokeLinecap="round" />
+        <circle cx="58" cy="25" r="4.2" fill="#065F46" stroke={`url(#${gGold})`} strokeWidth="1.4" />
+
+        {/* Piringan Kiri: Koin Emas Dinar & Perak Dirham */}
+        <line x1="25" y1="25" x2="17" y2="48" stroke="#FEF08A" strokeWidth="1.1" />
+        <line x1="25" y1="25" x2="33" y2="48" stroke="#FEF08A" strokeWidth="1.1" />
+        {/* Koin-koin emas di piringan kiri */}
+        <g className="animate-rehal-float" style={{ transformOrigin: '25px 41px' }}>
+          <circle cx="29" cy="42" r="6.2" fill="#E2E8F0" stroke="#64748B" strokeWidth="0.8" />
+          <circle cx="23" cy="40" r="7.5" fill={`url(#${gCoin})`} stroke="#92400E" strokeWidth="0.9" />
+          <circle cx="23" cy="40" r="5.2" stroke="#B45309" strokeWidth="0.6" strokeDasharray="1.8 1.2" fill="none" />
+          <text x="23" y="42.5" textAnchor="middle" fill="#78350F" fontSize="7" fontWeight="800">ز</text>
+        </g>
+        <path d="M14 48H36C35 53.5 30.5 56.5 25 56.5C19.5 56.5 15 53.5 14 48Z" fill={`url(#${gGold})`} stroke="#78350F" strokeWidth="0.7" />
+
+        {/* Piringan Kanan: Tunas Pohon Keberkahan & Pahala Berlipat */}
+        <line x1="91" y1="25" x2="83" y2="48" stroke="#FEF08A" strokeWidth="1.1" />
+        <line x1="91" y1="25" x2="99" y2="48" stroke="#FEF08A" strokeWidth="1.1" />
+        <g className="animate-rehal-float" style={{ transformOrigin: '91px 40px' }}>
+          <path d="M91 48V34" stroke="#A7F3D0" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M91 41C85 37 83 32 86 30C89.5 30.5 91 35 91 41Z" fill={`url(#${gEmerald})`} stroke="#ECFDF5" strokeWidth="0.5" />
+          <path d="M91 39C97 35 99 30 96 28C92.5 28.5 91 33 91 39Z" fill={`url(#${gEmerald})`} stroke="#ECFDF5" strokeWidth="0.5" />
+          <circle cx="91" cy="30" r="2.6" fill="#FEF08A" className="animate-star-twinkle" />
+        </g>
+        <path d="M80 48H102C101 53.5 96.5 56.5 91 56.5C85.5 56.5 81 53.5 80 48Z" fill={`url(#${gGold})`} stroke="#78350F" strokeWidth="0.7" />
+      </g>
+    </svg>
+  );
+}

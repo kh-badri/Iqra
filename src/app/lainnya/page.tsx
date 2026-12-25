@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   Sparkles,
   NotebookPen,
+  Calculator,
+  MapPin,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { UserProfileCard } from '@/features/auth/components/UserProfileCard';
@@ -20,6 +22,22 @@ export default function LainnyaPage() {
     {
       title: 'Layanan & Konten',
       items: [
+        {
+          href: '/haji-umrah/',
+          label: 'Panduan Ibadah Haji & Umrah',
+          desc: 'Urutan tata cara manasik, rukun, wajib, miqat, larangan ihram & doa shahih',
+          icon: MapPin,
+          color: 'bg-pastel-cyan text-[#0B5C66] border border-pastel-cyan/40',
+          badge: 'Baru',
+        },
+        {
+          href: '/zakat/',
+          label: 'Kalkulator & Panduan Zakat',
+          desc: 'Hitung zakat penghasilan, maal, emas, usaha, pertanian, fitrah & 8 asnaf',
+          icon: Calculator,
+          color: 'bg-pastel-green text-[#266308] border border-pastel-green/40',
+          badge: 'Baru',
+        },
         {
           href: '/catatan/',
           label: 'Catatan Belajar & Murid',
