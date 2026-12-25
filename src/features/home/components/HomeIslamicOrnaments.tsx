@@ -1114,7 +1114,7 @@ export function RamadhanTrophyCrest({
         </g>
 
         {/* Lingkaran inti zamrud */}
-        <circle cx="36" cy="36" r="22" fill={`url(#${gCore})`} stroke="#FEF08A" strokeWidth="2" />
+        <circle cx="36" cy="36" r="24" fill={`url(#${gCore})`} stroke="#FEF08A" strokeWidth="2" />
 
         {/* Bintang kecil di puncak */}
         <g className="animate-star-twinkle-bright" style={{ transformOrigin: '54px 14px' }}>
@@ -1122,9 +1122,9 @@ export function RamadhanTrophyCrest({
         </g>
       </svg>
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none text-white">
-        <span className="text-[9px] font-extrabold uppercase tracking-wider text-yellow-200">LV</span>
-        <span className="text-lg font-extrabold font-mono tabular-nums">{level}</span>
+      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none text-white pt-0.5">
+        <span className="text-[8px] font-extrabold uppercase tracking-wider text-yellow-200 leading-none mb-0.5">LV</span>
+        <span className="text-base font-extrabold font-mono tabular-nums leading-none">{level}</span>
       </div>
     </div>
   );

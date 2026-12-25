@@ -429,7 +429,7 @@ export function RoadToRamadhanView() {
   const unlockedBadgesCount = badges.filter((b) => b.unlocked).length;
 
   return (
-    <div className="space-y-5 sm:space-y-6 pb-8 animate-fade-in-up">
+    <div className="space-y-3.5 sm:space-y-5 pb-8 animate-fade-in-up">
       {/* Top Breadcrumb + Status Sinkron Cloud */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <Link
@@ -468,83 +468,84 @@ export function RoadToRamadhanView() {
         </div>
       </div>
 
-      {/* ── HERO CARD: Countdown Menuju Ramadhan + Animasi Islami ── */}
-      <div className="relative isolate overflow-hidden rounded-card bg-primary-gradient text-[#0D3B13] shadow-elevated p-4 sm:p-6 card-highlight">
+      {/* ── HERO CARD: Ringkas, Modern & Hemat Ruang di Mobile ── */}
+      <div className="relative isolate overflow-hidden rounded-card bg-primary-gradient text-[#0D3B13] shadow-elevated p-3.5 sm:p-5 card-highlight">
         <FloatingLightMotes />
-        <HangingLanternScene className="absolute -top-1 -right-2 sm:right-4 w-[132px] sm:w-[164px] h-auto opacity-85 sm:opacity-95" />
-        <MosqueSkylineAccent className="absolute bottom-0 right-0 w-[190px] sm:w-[250px] h-auto opacity-85" />
+        <HangingLanternScene className="absolute -top-2 -right-2 sm:right-3 w-[102px] sm:w-[152px] h-auto opacity-85 sm:opacity-95" />
+        <MosqueSkylineAccent className="absolute bottom-0 right-0 w-[160px] sm:w-[235px] h-auto opacity-75" />
 
-        <div className="relative z-10 space-y-4">
-          <div className="pr-24 sm:pr-44 space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-pill bg-white/45 border border-white/50">
-              <Moon className="w-3 h-3" />
-              <span>Road To Ramadhan {countdown.targetYear} H</span>
-            </span>
-
+        <div className="relative z-10 space-y-2.5 sm:space-y-3.5">
+          {/* Baris Hitung Mundur Padat & Rapi */}
+          <div className="pr-20 sm:pr-44">
             {countdown.isRamadhanNow ? (
-              <div className="flex items-baseline gap-2 flex-wrap pt-1">
-                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
-                  Hari ke-{countdown.ramadhanDay}
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-[32px] sm:text-5xl font-extrabold tracking-tight tabular-nums leading-none shrink-0">
+                  H-{countdown.ramadhanDay}
                 </h1>
-                <span className="text-sm sm:text-base font-bold opacity-85">
-                  Bulan Ramadhan · {countdown.daysRemaining} hari tersisa
-                </span>
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-base font-extrabold leading-tight truncate">
+                    Ramadhan Hari ke-{countdown.ramadhanDay}
+                  </div>
+                  <div className="text-[11px] font-semibold opacity-80 truncate">
+                    {countdown.daysRemaining} hari tersisa · {countdown.targetYear} H
+                  </div>
+                </div>
               </div>
             ) : (
-              <div className="flex items-baseline gap-2 flex-wrap pt-1">
-                <span className="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums leading-none">
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <span className="text-[34px] sm:text-5xl font-extrabold tracking-tight tabular-nums leading-none shrink-0">
                   {countdown.daysRemaining}
                 </span>
-                <div>
-                  <div className="text-sm sm:text-base font-extrabold leading-tight">
-                    Hari Lagi Menuju Ramadhan
+                <div className="min-w-0">
+                  <div className="text-[13px] sm:text-base font-extrabold leading-tight">
+                    Hari Menuju Ramadhan
                   </div>
-                  <div className="text-[11px] font-semibold opacity-80">
-                    Perkiraan 1 Ramadhan {countdown.targetYear} H · {countdown.targetDateFormatted}
+                  <div className="text-[10.5px] sm:text-xs font-semibold opacity-80 leading-snug truncate">
+                    1 Ramadhan {countdown.targetYear} H · {countdown.targetDateFormatted}
                   </div>
                 </div>
               </div>
             )}
 
-            <p className="text-xs sm:text-[13px] font-semibold opacity-90 max-w-xl leading-snug pt-0.5">
+            <p className="hidden sm:block text-xs font-semibold opacity-85 max-w-xl leading-snug mt-1.5">
               {countdown.phaseMessage}
             </p>
           </div>
 
-          {/* Kartu Level / XP Ringkas di dalam Hero */}
-          <div className="rounded-2xl bg-white/80 dark:bg-white/90 backdrop-blur-sm border border-white/70 p-3 sm:p-4 shadow-subtle flex flex-col sm:flex-row sm:items-center gap-3.5 text-[#0D3B13]">
-            <div className="flex items-center gap-3 flex-1 min-w-0">
-              <RamadhanTrophyCrest level={levelInfo.current.level} size={58} />
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm sm:text-base font-extrabold truncate">
+          {/* Kartu Level / XP Ringkas (Hemat Tinggi di Mobile) */}
+          <div className="rounded-2xl bg-white/85 dark:bg-white/92 backdrop-blur-sm border border-white/75 p-2.5 sm:p-3.5 shadow-subtle flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 text-[#0D3B13]">
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <RamadhanTrophyCrest level={levelInfo.current.level} size={46} />
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-[13px] sm:text-base font-extrabold truncate">
                       {levelInfo.current.name}
                     </span>
-                    <span dir="rtl" className="font-arabic text-xs font-bold text-[#0F766E] leading-none">
+                    <span dir="rtl" className="font-arabic text-[11px] sm:text-xs font-bold text-[#0F766E] leading-none shrink-0">
                       {levelInfo.current.arabic}
                     </span>
                   </div>
-                  <span className="text-xs font-extrabold font-mono tabular-nums text-[#0F766E]">
+                  <span className="text-[11px] sm:text-xs font-extrabold font-mono tabular-nums text-[#0F766E] shrink-0">
                     {totalXp} XP
                   </span>
                 </div>
 
                 {/* Progress Bar XP */}
-                <div className="w-full h-2.5 rounded-pill bg-[#0D3B13]/15 overflow-hidden">
+                <div className="w-full h-2 rounded-pill bg-[#0D3B13]/15 overflow-hidden">
                   <div
                     className="h-full rounded-pill bg-gradient-to-r from-emerald-600 via-green-500 to-amber-400 transition-all duration-500 ease-out"
                     style={{ width: `${levelInfo.progressPct}%` }}
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] font-bold opacity-80 gap-2">
-                  <span>
+                <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold opacity-80 gap-2">
+                  <span className="truncate">
                     {levelInfo.next
                       ? `Menuju Lv.${levelInfo.next.level} ${levelInfo.next.name}`
                       : 'Peringkat Tertinggi Tercapai!'}
                   </span>
-                  <span className="font-mono tabular-nums">
+                  <span className="font-mono tabular-nums shrink-0">
                     {levelInfo.next
                       ? `${levelInfo.xpInLevel}/${levelInfo.xpForNext} XP`
                       : `${levelInfo.progressPct}%`}
@@ -553,26 +554,26 @@ export function RoadToRamadhanView() {
               </div>
             </div>
 
-            {/* Ringkasan Streak & Hari Ini */}
-            <div className="grid grid-cols-3 sm:flex items-center gap-2 shrink-0 border-t sm:border-t-0 sm:border-l border-[#0D3B13]/15 pt-2.5 sm:pt-0 sm:pl-3.5">
-              <div className="text-center px-2 py-1 rounded-xl bg-amber-100/80 border border-amber-300/60">
-                <div className="text-sm font-extrabold font-mono tabular-nums flex items-center justify-center gap-0.5 text-amber-800">
-                  <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-600" />
-                  <span>{streak}</span>
-                </div>
-                <div className="text-[10px] font-bold text-amber-900/80">Streak</div>
+            {/* Ringkasan Streak, Hari Ini & Lencana (1 Baris Padat di Mobile) */}
+            <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 shrink-0 border-t sm:border-t-0 sm:border-l border-[#0D3B13]/15 pt-2 sm:pt-0 sm:pl-3.5">
+              <div className="inline-flex sm:flex-col items-center justify-center gap-1 sm:gap-0 px-1.5 sm:px-2.5 py-1 rounded-lg sm:rounded-xl bg-amber-100/85 border border-amber-300/60">
+                <span className="text-[11px] sm:text-sm font-extrabold font-mono tabular-nums inline-flex items-center gap-0.5 text-amber-800 leading-none">
+                  <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-500 text-amber-600" />
+                  {streak}
+                </span>
+                <span className="text-[9.5px] sm:text-[10px] font-bold text-amber-900/80 leading-none">Streak</span>
               </div>
-              <div className="text-center px-2 py-1 rounded-xl bg-emerald-100/80 border border-emerald-300/60">
-                <div className="text-sm font-extrabold font-mono tabular-nums text-emerald-900">
+              <div className="inline-flex sm:flex-col items-center justify-center gap-1 sm:gap-0 px-1.5 sm:px-2.5 py-1 rounded-lg sm:rounded-xl bg-emerald-100/85 border border-emerald-300/60">
+                <span className="text-[11px] sm:text-sm font-extrabold font-mono tabular-nums text-emerald-900 leading-none">
                   {report.todayPct}%
-                </div>
-                <div className="text-[10px] font-bold text-emerald-900/80">Hari Ini</div>
+                </span>
+                <span className="text-[9.5px] sm:text-[10px] font-bold text-emerald-900/80 leading-none">Hari Ini</span>
               </div>
-              <div className="text-center px-2 py-1 rounded-xl bg-sky-100/80 border border-sky-300/60">
-                <div className="text-sm font-extrabold font-mono tabular-nums text-sky-900">
+              <div className="inline-flex sm:flex-col items-center justify-center gap-1 sm:gap-0 px-1.5 sm:px-2.5 py-1 rounded-lg sm:rounded-xl bg-sky-100/85 border border-sky-300/60">
+                <span className="text-[11px] sm:text-sm font-extrabold font-mono tabular-nums text-sky-900 leading-none">
                   {unlockedBadgesCount}/{badges.length}
-                </div>
-                <div className="text-[10px] font-bold text-sky-900/80">Lencana</div>
+                </span>
+                <span className="text-[9.5px] sm:text-[10px] font-bold text-sky-900/80 leading-none">Lencana</span>
               </div>
             </div>
           </div>
@@ -613,9 +614,9 @@ export function RoadToRamadhanView() {
       {/* ── 3 Pill Tabs ── */}
       <div className="grid grid-cols-3 p-1 bg-surface-alt rounded-pill border border-border max-w-lg shadow-subtle">
         {[
-          { key: 'checklist' as TabKey, label: 'Checklist', icon: ListChecks },
-          { key: 'laporan' as TabKey, label: 'Laporan', icon: BarChart3 },
-          { key: 'level' as TabKey, label: 'Level & Lencana', icon: Award },
+          { key: 'checklist' as TabKey, label: 'Checklist', shortLabel: 'Checklist', icon: ListChecks },
+          { key: 'laporan' as TabKey, label: 'Laporan', shortLabel: 'Laporan', icon: BarChart3 },
+          { key: 'level' as TabKey, label: 'Level & Lencana', shortLabel: 'Level', icon: Award },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -625,14 +626,15 @@ export function RoadToRamadhanView() {
               type="button"
               onClick={() => setActiveTab(tab.key)}
               className={cn(
-                'h-10 px-2 rounded-pill text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-[0.98]',
+                'h-9 sm:h-10 px-2 rounded-pill text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-[0.98]',
                 active
                   ? 'bg-primary-gradient text-on-primary shadow-subtle'
                   : 'text-text-secondary hover:text-text-primary'
               )}
             >
               <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="truncate">{tab.label}</span>
+              <span className="sm:hidden">{tab.shortLabel}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           );
         })}
